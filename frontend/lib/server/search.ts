@@ -89,6 +89,7 @@ export async function hybridSearch(
            r.triggers,
            r.dependencies,
            r.etag,
+           COALESCE(r.status, 'APPROVED') AS status,
            f.r_lex::int AS lexical_rank,
            v.r_vec::int AS vector_rank,
            (COALESCE(1.0 / ($3 + f.r_lex), 0.0) + COALESCE(1.0 / ($3 + v.r_vec), 0.0))::float8 AS rrf_score
@@ -96,7 +97,7 @@ export async function hybridSearch(
     FULL OUTER JOIN vec_ranked v ON f.id = v.id
     JOIN oss_repositories r ON r.id = COALESCE(f.id, v.id)
     ORDER BY rrf_score DESC
-    LIMIT 10;
+    LIMIT 30;
   `;
 
   const { rows } = await pool.query(sql, [ftsQuery, vectorStr, k]);

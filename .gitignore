@@ -29,3 +29,8 @@ Thumbs.db
 # Modelos / vectores locales
 *.onnx
 *.bin
+
+# Perfiles temporales de Chromium / Puppeteer y renders de marketing local
+.chrome-profile-*
+**/.chrome-profile-*
+frontend/public/carrusel-*/

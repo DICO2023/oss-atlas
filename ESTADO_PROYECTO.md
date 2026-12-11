@@ -1,6 +1,6 @@
 # 🚀 Estado del Proyecto: OSS Atlas (Acelerador de Integraciones Open Source)
 
-**Fecha de última sesión:** 28 de Octubre de 2026  
+**Fecha de última sesión:** 11 de Diciembre de 2026  
 **Objetivo:** Desarrollar, auditar y operar la plataforma B2B de inteligencia arquitectónica 100% Open Source bajo Licencia MIT, con dimensionamiento de hardware físico on-premise (Capa 0) y monetización ética mediante el programa Amazon Associates (`iotdico-20`).  
 **Titularidad & Autoría Oficial (Formato Híbrido):** `EdisonPEÑA (Iotdico - https://ossatlas.iotdico.com)`  
 **Subdominio Corporativo Asignado:** `https://ossatlas.iotdico.com` (Hostinger Business Hosting activo hasta el 23 de enero de 2029).
@@ -399,7 +399,46 @@ Módulo técnico de generación y descarga de guías de integración para cada u
 
 ---
 
+## 🛡️ 7. Auditoría Integral, Seguridad y Mantenimiento de Catálogos (11 Diciembre 2026)
+
+### 7.1. Fase 1 — Seguridad, Protección de Escritura y Limpieza Crítica
+- **Eliminación de Credencial Expuesta:** Se retiró la cadena de conexión fija de Neon PostgreSQL en [ingest_12_tools.js](file:///d:/AntigravityWorkspace/NO%20COUNTRY/acelerador-integraciones-open-source/frontend/ingest_12_tools.js), exigiendo `process.env.DATABASE_URL` y verificando con `git grep` cero secretos hardcodeados en el repositorio.
+- **Autenticación Administrativa & Rate Limiting ([security.ts](file:///d:/AntigravityWorkspace/NO%20COUNTRY/acelerador-integraciones-open-source/frontend/lib/server/security.ts)):**
+  - Protección *timing-safe* (SHA-256 + `crypto.timingSafeEqual`) mediante `OSS_ATLAS_ADMIN_TOKEN` (fail-closed `503` en producción si no está configurado) en `POST /api/v1/catalog/sync` y `POST /api/v1/github/evaluate` (`autoIngest: true`).
+  - Rate-limiting por IP en `/api/v1/catalog/sync`, `/api/v1/github/evaluate`, `/api/v1/hybrid-search` y `/api/v1/rag/architecture`.
+  - Barra de token administrativo por sesión (`sessionStorage`) integrada en el modal de Ingesta/Auditoría de `page.tsx`.
+- **Hardening HTTP & Limpieza:** Cabeceras de seguridad (`X-Content-Type-Options`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`) y `poweredByHeader: false` en [next.config.mjs](file:///d:/AntigravityWorkspace/NO%20COUNTRY/acelerador-integraciones-open-source/frontend/next.config.mjs); eliminación del endpoint obsoleto `api/v1/checkout/route.ts` y limpieza de `.chrome-profile-*` de `frontend/public/` + exclusión en `.gitignore`.
+
+### 7.2. Fase 2 — Corrección Web, Evaluador GitHub, Filtros/RAG e i18n
+- **Evaluador On-Demand de GitHub ([github/evaluate/route.ts](file:///d:/AntigravityWorkspace/NO%20COUNTRY/acelerador-integraciones-open-source/frontend/app/api/v1/github/evaluate/route.ts)):**
+  - Eliminado el fallback que reescribía licencias no-OSI a `"Apache-2.0"`; ahora se reporta el SPDX real y se distingue OSI vs. *Source-Available* (`BSL-1.1`, `RSALv2`, `SSPL-1.0`, `AAL`).
+  - Corregido `detectCategory` usando coincidencia prioritaria con el catálogo curado y regex con límites de palabra (`\b`) para eliminar falsos positivos en `AI`.
+- **Catálogo, Búsqueda Híbrida y RAG:**
+  - Ampliado `/api/v1/catalog` para aceptar todas las licencias del catálogo y `limit` por defecto de `200` (máx. `500`).
+  - Propagación de `status` (`APPROVED`/`CONDITIONAL`/`REJECTED`) y `category` en [search.ts](file:///d:/AntigravityWorkspace/NO%20COUNTRY/acelerador-integraciones-open-source/frontend/lib/server/search.ts) (`LIMIT 30`) y [rag.ts](file:///d:/AntigravityWorkspace/NO%20COUNTRY/acelerador-integraciones-open-source/frontend/lib/server/rag.ts) (diversificación de 4 capas).
+  - Contadores dinámicos reales en UI, filtros de licencia dinámicos, cierre real con tecla `Escape`, eliminación de restos del marco PMO ficticio y traducciones `ES`/`EN` completas con soporte explícito tri-plataforma (`Windows / macOS / Linux`).
+
+### 7.3. Fase 3 — Mantenimiento del Catálogo de Software (122 Repositorios Verificados)
+- **Normalización Exacta a 122 Repositorios ([curated122Catalog.ts](file:///d:/AntigravityWorkspace/NO%20COUNTRY/acelerador-integraciones-open-source/frontend/lib/curated122Catalog.ts)):** `AUTH: 28` + `DBS: 34` + `PAYMENTS: 19` + `AI: 41` = **122** (0 duplicados, 100% alineado con `FEATURED_TOOLS_CATALOG`).
+- **Sustituciones por Deprecación / Archivado / Renombrado:**
+  - *AUTH:* `better-auth/better-auth`, `casdoor/casdoor`, `open-policy-agent/opa`, `infisical/infisical`.
+  - *DBS:* `rustfs/rustfs` (reemplazo Apache-2.0 del archivado MinIO), `geldata/gel` (ex-EdgeDB), `valkey-io/valkey`, `pocketbase/pocketbase`, `redis/redis` (`AGPL-3.0`).
+  - *PAYMENTS:* `polarsource/polar`, `blnkfinance/blnk`, `frappe/erpnext`.
+  - *AI:* Slugs verificados en GitHub (`Zackriya-Solutions/meetily`, `mutonby/openshorts`, `presenton/presenton`, `lfnovo/open-notebook`, `tashfeenahmed/freellmapi`, `ItzCrazyKns/Vane`, `dyad-sh/dyad`, `resemble-ai/chatterbox`) + nuevas incorporaciones open-source (`sgl-project/sglang`, `ACE-Music/ACE-Step-1.5`, `docling-project/docling`).
+- **Script de Sincronización Neon:** Creado [sync_catalog_maintenance.mjs](file:///d:/AntigravityWorkspace/NO%20COUNTRY/acelerador-integraciones-open-source/frontend/scripts/sync_catalog_maintenance.mjs) para migrar slugs antiguos y actualizar vectores `halfvec(1536)` en PostgreSQL.
+
+### 7.4. Fase 4 — Mantenimiento del Catálogo de Hardware (Capa 0 — 2026)
+- **Actualización de 4 Niveles + 15 Modelos en 11 Marcas ([hardwareCatalog.ts](file:///d:/AntigravityWorkspace/NO%20COUNTRY/acelerador-integraciones-open-source/frontend/lib/hardwareCatalog.ts)):**
+  - Actualización a generaciones vigentes: Mini PCs `Minisforum MS-A2` (Ryzen 9 9955HX + 10G SFP+), `GMKtec EVO-X2` (Ryzen AI Max+ 395 Strix Halo 128GB), `Beelink SER9 Pro`, `Beelink EQ14` (N150); **nueva categoría Servidores ECC** (`Dell PowerEdge T160/T360`, `Lenovo ThinkSystem ST50 V3`, `Supermicro AS-1015A-MT 1U EPYC 4004/4005`); `Apple Mac mini M4` y `Mac Studio M4 Max / M3 Ultra`; `NVIDIA DGX Spark (GB10 Blackwell)` y `RTX 5090 32GB GDDR7`; enlaces Amazon Associates (`iotdico-20`).
+- **Correcciones en [HardwareRecommendationSheet.tsx](file:///d:/AntigravityWorkspace/NO%20COUNTRY/acelerador-integraciones-open-source/frontend/components/HardwareRecommendationSheet.tsx):** sincronización reactiva con cambios de arquitectura RAG (`useEffect`), banner coherente al inspeccionar alternativas con botón de retorno al recomendado, contadores dinámicos de filtros y traducción `ES`/`EN` completa.
+- **Compilación Verificada:** `tsc --noEmit` (0 errores), `next lint` (0 advertencias) y `next build` exitoso (10.7 s).
+
+---
+
 ## 📂 Archivos Clave del Desarrollo
+
+- [security.ts](file:///d:/AntigravityWorkspace/NO%20COUNTRY/acelerador-integraciones-open-source/frontend/lib/server/security.ts) — Validación administrativa *timing-safe* (`OSS_ATLAS_ADMIN_TOKEN`) y rate-limiting por IP para endpoints de API.
+- [sync_catalog_maintenance.mjs](file:///d:/AntigravityWorkspace/NO%20COUNTRY/acelerador-integraciones-open-source/frontend/scripts/sync_catalog_maintenance.mjs) — Script idempotente para migrar slugs heredados y sincronizar el catálogo depurado con vectores `halfvec(1536)` en Neon PostgreSQL.
 
 - [curated122Catalog.ts](file:///d:/AntigravityWorkspace/NO%20COUNTRY/acelerador-integraciones-open-source/frontend/lib/curated122Catalog.ts) — Catálogo curado oficial de 122 tecnologías de referencia open source empresariales estructuradas en 4 capas (AUTH, DBS, PAYMENTS, AI) para control de roadmap y auditoría del saldo.
 

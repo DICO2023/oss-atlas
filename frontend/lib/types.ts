@@ -2,7 +2,19 @@
  *  tipos completos de page.tsx; aquí solo los contratos de la API. */
 
 export type CategoryId = "AUTH" | "DBS" | "PAYMENTS" | "AI";
-export type LicenseType = "MIT" | "Apache-2.0" | "PostgreSQL" | "BSL-1.1";
+export type LicenseType =
+  | "MIT"
+  | "Apache-2.0"
+  | "PostgreSQL"
+  | "AGPL-3.0"
+  | "GPL-3.0"
+  | "BSD-3-Clause"
+  | "BSD-2-Clause"
+  | "MPL-2.0"
+  | "ISC"
+  | "BSL-1.1"
+  | string;
+export type ToolStatus = "APPROVED" | "CONDITIONAL" | "REJECTED";
 
 export interface CatalogTool {
   id: string;
@@ -17,6 +29,7 @@ export interface CatalogTool {
   integration_difficulty: "Baja" | "Media" | "Alta";
   triggers: string[];
   dependencies: string[];
+  status?: ToolStatus;
 }
 
 export interface HybridSearchResult {
@@ -36,6 +49,7 @@ export interface HybridSearchResult {
   triggers?: string[];
   dependencies?: string[];
   etag?: string;
+  status?: ToolStatus;
   lexical_rank?: number | null;
   vector_rank?: number | null;
   rrf_score: number;
@@ -43,6 +57,7 @@ export interface HybridSearchResult {
 
 export interface RagArchitectureNode {
   layer: string;
+  category?: CategoryId;
   tool_name: string;
   license: string;
   health_score: number;
@@ -51,6 +66,7 @@ export interface RagArchitectureNode {
   vector_cosine?: number;
   rationale: string;
   integration_trigger: string;
+  status?: ToolStatus;
 }
 
 export interface RagArchitectureResponse {

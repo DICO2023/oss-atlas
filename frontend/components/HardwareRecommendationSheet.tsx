@@ -1,13 +1,11 @@
 "use client";
 
-import React, { useState, useId } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   HARDWARE_CATALOG,
   HARDWARE_BRAND_MODELS,
-  HardwareTier,
-  HardwareBrandModel,
+  type HardwareBrandCategory,
   recommendHardwareForArchitecture,
-  buildAmazonAffiliateUrl,
   hasAffiliateTag,
 } from "../lib/hardwareCatalog";
 import HardwareRadarChart from "./HardwareRadarChart";
@@ -26,15 +24,58 @@ export const HardwareRecommendationSheet: React.FC<HardwareRecommendationSheetPr
   layers = {},
   lang = "es",
 }) => {
-  const recommendation = recommendHardwareForArchitecture(layers);
+  const recommendation = useMemo(
+    () => recommendHardwareForArchitecture(layers),
+    [layers]
+  );
+
   const [activeTierId, setActiveTierId] = useState<string>(recommendation.recommendedTier.id);
-  const [brandCategoryFilter, setBrandCategoryFilter] = useState<string>("all");
+  const [brandCategoryFilter, setBrandCategoryFilter] = useState<"all" | HardwareBrandCategory>("all");
+
+  // Sincronizar automáticamente cuando el Arquitecto RAG emite una nueva arquitectura
+  useEffect(() => {
+    setActiveTierId(recommendation.recommendedTier.id);
+  }, [recommendation.recommendedTier.id]);
+
   const activeTier = HARDWARE_CATALOG.find((t) => t.id === activeTierId) || recommendation.recommendedTier;
+  const isViewingRecommended = activeTier.id === recommendation.recommendedTier.id;
   const isAffiliateActive = hasAffiliateTag();
 
-  const filteredBrandModels = brandCategoryFilter === "all"
-    ? HARDWARE_BRAND_MODELS
-    : HARDWARE_BRAND_MODELS.filter((m) => m.category === brandCategoryFilter);
+  const categoryCounts = useMemo(() => {
+    const counts: Record<HardwareBrandCategory, number> = {
+      minipc_x86: 0,
+      enterprise_server: 0,
+      apple_silicon: 0,
+      nvidia_ai: 0,
+      mobile_workstation: 0,
+    };
+    for (const m of HARDWARE_BRAND_MODELS) {
+      counts[m.category] += 1;
+    }
+    return counts;
+  }, []);
+
+  const filteredBrandModels =
+    brandCategoryFilter === "all"
+      ? HARDWARE_BRAND_MODELS
+      : HARDWARE_BRAND_MODELS.filter((m) => m.category === brandCategoryFilter);
+
+  const brandFilterTabs: { id: "all" | HardwareBrandCategory; label: string; count: number }[] = [
+    { id: "all", label: lang === "es" ? "Todos" : "All", count: HARDWARE_BRAND_MODELS.length },
+    { id: "minipc_x86", label: "Mini PCs x86", count: categoryCounts.minipc_x86 },
+    {
+      id: "enterprise_server",
+      label: lang === "es" ? "Servidores ECC" : "ECC Servers",
+      count: categoryCounts.enterprise_server,
+    },
+    { id: "apple_silicon", label: "Apple Silicon", count: categoryCounts.apple_silicon },
+    { id: "nvidia_ai", label: "NVIDIA AI", count: categoryCounts.nvidia_ai },
+    {
+      id: "mobile_workstation",
+      label: lang === "es" ? "Móvil B2B" : "Mobile B2B",
+      count: categoryCounts.mobile_workstation,
+    },
+  ];
 
   return (
     <div className="w-full space-y-8 animate-fadeIn">
@@ -44,9 +85,29 @@ export const HardwareRecommendationSheet: React.FC<HardwareRecommendationSheetPr
 
         <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div className="flex-1 space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-semibold">
-              <span>🏆 {lang === "es" ? "Capa 0: Hardware Físico Recomendado" : "Layer 0: Recommended Physical Hardware"}</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-semibold">
+                <span>
+                  {isViewingRecommended
+                    ? lang === "es"
+                      ? "🏆 Capa 0: Hardware Físico Recomendado"
+                      : "🏆 Layer 0: Recommended Physical Hardware"
+                    : lang === "es"
+                    ? "🔍 Capa 0: Inspeccionando Alternativa de Hardware"
+                    : "🔍 Layer 0: Inspecting Hardware Alternative"}
+                </span>
+                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+              </div>
+
+              {!isViewingRecommended && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTierId(recommendation.recommendedTier.id)}
+                  className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25 transition-colors cursor-pointer"
+                >
+                  ↺ {lang === "es" ? "Volver al Recomendado" : "Back to Recommended"}
+                </button>
+              )}
             </div>
 
             <h3 className="text-xl sm:text-2xl font-bold text-slate-100 flex items-center gap-2 flex-wrap">
@@ -57,18 +118,25 @@ export const HardwareRecommendationSheet: React.FC<HardwareRecommendationSheetPr
             </h3>
 
             <p className="text-sm text-slate-300 leading-relaxed">
-              {recommendation.rationale[lang]}
+              {isViewingRecommended
+                ? recommendation.rationale[lang]
+                : `${activeTier.tagline[lang]} ${
+                    lang === "es" ? "Ideal para:" : "Ideal for:"
+                  } ${activeTier.idealWorkload[lang]}`}
             </p>
 
             <div className="pt-2 flex flex-wrap gap-2 text-xs text-slate-400">
               <span className="bg-slate-950/60 px-3 py-1.5 rounded-lg border border-slate-800">
-                ⚡ {lang === "es" ? "Consumo:" : "Power:"} <strong className="text-slate-200">{activeTier.specs.powerConsumptionWatts}</strong>
+                ⚡ {lang === "es" ? "Consumo:" : "Power:"}{" "}
+                <strong className="text-slate-200">{activeTier.specs.powerConsumptionWatts}</strong>
               </span>
               <span className="bg-slate-950/60 px-3 py-1.5 rounded-lg border border-slate-800">
-                🌐 {lang === "es" ? "Red:" : "Network:"} <strong className="text-slate-200">{activeTier.specs.network}</strong>
+                🌐 {lang === "es" ? "Red:" : "Network:"}{" "}
+                <strong className="text-slate-200">{activeTier.specs.network}</strong>
               </span>
               <span className="bg-slate-950/60 px-3 py-1.5 rounded-lg border border-slate-800">
-                📦 {lang === "es" ? "Factor:" : "Form Factor:"} <strong className="text-slate-200">{activeTier.specs.formFactor}</strong>
+                📦 {lang === "es" ? "Factor:" : "Form Factor:"}{" "}
+                <strong className="text-slate-200">{activeTier.specs.formFactor}</strong>
               </span>
             </div>
           </div>
@@ -80,7 +148,9 @@ export const HardwareRecommendationSheet: React.FC<HardwareRecommendationSheetPr
                 {lang === "es" ? "Inversión Única Estimada" : "Estimated Upfront Capex"}
               </p>
               <div className="flex items-baseline gap-2 mt-1">
-                <span className="text-3xl font-extrabold text-slate-100">${activeTier.estimatedPriceUSD}</span>
+                <span className="text-3xl font-extrabold text-slate-100">
+                  ${activeTier.estimatedPriceUSD.toLocaleString()}
+                </span>
                 <span className="text-xs text-slate-400 font-mono">USD</span>
               </div>
             </div>
@@ -88,11 +158,15 @@ export const HardwareRecommendationSheet: React.FC<HardwareRecommendationSheetPr
             <div className="pt-3 border-t border-slate-800/80 space-y-2 text-xs">
               <div className="flex justify-between items-center text-slate-300">
                 <span>{lang === "es" ? "Nube equivalente:" : "Cloud equivalent:"}</span>
-                <strong className="text-rose-400">~${activeTier.monthlyCloudEquivalentUSD} USD/mes</strong>
+                <strong className="text-rose-400">
+                  ~${activeTier.monthlyCloudEquivalentUSD.toLocaleString()} USD/{lang === "es" ? "mes" : "mo"}
+                </strong>
               </div>
               <div className="flex justify-between items-center text-slate-300">
                 <span>{lang === "es" ? "Punto de equilibrio:" : "Break-even payback:"}</span>
-                <strong className="text-emerald-400">{activeTier.breakEvenMonths} {lang === "es" ? "meses" : "months"}</strong>
+                <strong className="text-emerald-400">
+                  {activeTier.breakEvenMonths} {lang === "es" ? "meses" : "months"}
+                </strong>
               </div>
               <div className="flex justify-between items-center text-slate-300">
                 <span>{lang === "es" ? "Ahorro Año 1:" : "Year 1 Net Savings:"}</span>
@@ -141,20 +215,37 @@ export const HardwareRecommendationSheet: React.FC<HardwareRecommendationSheetPr
 
             <div className="space-y-3 mt-4 text-xs">
               <div className="bg-slate-950/60 p-2.5 rounded-xl border border-slate-800/80">
-                <span className="text-slate-400 block text-[11px] mb-0.5">CPU & Arquitectura</span>
+                <span className="text-slate-400 block text-[11px] mb-0.5">
+                  {lang === "es" ? "CPU & Arquitectura" : "CPU & Architecture"}
+                </span>
                 <span className="text-slate-100 font-semibold">{activeTier.specs.cpu}</span>
                 <span className="text-slate-400 block mt-0.5 text-[11px]">{activeTier.specs.coresThreads}</span>
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div className="bg-slate-950/60 p-2.5 rounded-xl border border-slate-800/80">
-                  <span className="text-slate-400 block text-[11px] mb-0.5">Memoria RAM</span>
+                  <span className="text-slate-400 block text-[11px] mb-0.5">
+                    {lang === "es" ? "Memoria RAM" : "RAM Memory"}
+                  </span>
                   <span className="text-slate-100 font-semibold">{activeTier.specs.ram}</span>
                 </div>
                 <div className="bg-slate-950/60 p-2.5 rounded-xl border border-slate-800/80">
-                  <span className="text-slate-400 block text-[11px] mb-0.5">Almacenamiento</span>
-                  <span className="text-slate-100 font-semibold truncate block">{activeTier.specs.storage}</span>
+                  <span className="text-slate-400 block text-[11px] mb-0.5">
+                    {lang === "es" ? "Almacenamiento" : "Storage"}
+                  </span>
+                  <span className="text-slate-100 font-semibold block leading-snug" title={activeTier.specs.storage}>
+                    {activeTier.specs.storage}
+                  </span>
                 </div>
+              </div>
+
+              <div className="bg-slate-950/60 p-2.5 rounded-xl border border-slate-800/80">
+                <span className="text-slate-400 block text-[11px] mb-0.5">
+                  {lang === "es" ? "Expansión / GPU" : "Expansion / GPU"}
+                </span>
+                <span className="text-slate-200 text-[11px] leading-relaxed block">
+                  {activeTier.specs.expansionSlots}
+                </span>
               </div>
 
               <div className="bg-slate-950/60 p-2.5 rounded-xl border border-slate-800/80">
@@ -194,7 +285,12 @@ export const HardwareRecommendationSheet: React.FC<HardwareRecommendationSheetPr
             rel="noopener noreferrer"
             className="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center justify-center gap-2 transition-all"
           >
-            <span>🔍 {lang === "es" ? `Buscar "${activeTier.amazonSearchQuery}" en Amazon` : `Search "${activeTier.amazonSearchQuery}" on Amazon`}</span>
+            <span className="truncate">
+              🔍{" "}
+              {lang === "es"
+                ? `Buscar "${activeTier.amazonSearchQuery}" en Amazon`
+                : `Search "${activeTier.amazonSearchQuery}" on Amazon`}
+            </span>
           </a>
         </div>
       </div>
@@ -238,11 +334,12 @@ export const HardwareRecommendationSheet: React.FC<HardwareRecommendationSheetPr
                       {tier.categoryBadge[lang]}
                     </span>
                     <span className="text-sm font-extrabold text-slate-100">
-                      ${tier.estimatedPriceUSD} <span className="text-[10px] text-slate-400 font-normal">USD</span>
+                      ${tier.estimatedPriceUSD.toLocaleString()}{" "}
+                      <span className="text-[10px] text-slate-400 font-normal">USD</span>
                     </span>
                   </div>
 
-                  <h5 className="text-sm font-bold text-slate-100 line-clamp-1">
+                  <h5 className="text-sm font-bold text-slate-100 line-clamp-2">
                     {tier.name[lang]}
                   </h5>
 
@@ -253,8 +350,18 @@ export const HardwareRecommendationSheet: React.FC<HardwareRecommendationSheetPr
                   <div className="pt-2 border-t border-slate-800/80 space-y-1 text-[11px] text-slate-300">
                     <p><strong className="text-slate-400">CPU:</strong> {tier.specs.cpu}</p>
                     <p><strong className="text-slate-400">RAM:</strong> {tier.specs.ram}</p>
-                    <p><strong className="text-slate-400">Storage:</strong> {tier.specs.storage}</p>
-                    <p><strong className="text-slate-400">Consumo:</strong> {tier.specs.powerConsumptionWatts}</p>
+                    <p>
+                      <strong className="text-slate-400">
+                        {lang === "es" ? "Almacenamiento:" : "Storage:"}
+                      </strong>{" "}
+                      {tier.specs.storage}
+                    </p>
+                    <p>
+                      <strong className="text-slate-400">
+                        {lang === "es" ? "Consumo:" : "Power:"}
+                      </strong>{" "}
+                      {tier.specs.powerConsumptionWatts}
+                    </p>
                   </div>
                 </div>
 
@@ -273,8 +380,9 @@ export const HardwareRecommendationSheet: React.FC<HardwareRecommendationSheetPr
                   </a>
 
                   <button
+                    type="button"
                     onClick={() => setActiveTierId(tier.id)}
-                    className={`w-full py-1.5 px-3 rounded-lg text-[11px] font-medium transition-all ${
+                    className={`w-full py-1.5 px-3 rounded-lg text-[11px] font-medium transition-all cursor-pointer ${
                       isSelected
                         ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40"
                         : "bg-slate-950/60 text-slate-400 hover:text-slate-200"
@@ -291,12 +399,12 @@ export const HardwareRecommendationSheet: React.FC<HardwareRecommendationSheetPr
         </div>
       </div>
 
-      {/* 4. Catálogo de Fabricantes y Modelos Insignia (Minisforum, Beelink, Geekom, GMKtec, Apple, NVIDIA, etc.) */}
+      {/* 4. Catálogo de Fabricantes y Modelos Insignia (Mini PCs, Servidores ECC Dell/Lenovo/Supermicro, Apple, NVIDIA, Microsoft) */}
       <div className="space-y-6 pt-4 border-t border-slate-800/80">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold mb-2">
-              <span>🏭 {lang === "es" ? "Ecosistema de Fabricantes Recomendados" : "Recommended Hardware Brands"}</span>
+              <span>🏭 {lang === "es" ? "Ecosistema de Fabricantes Recomendados (2026)" : "Recommended Hardware Brands (2026)"}</span>
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
             </div>
             <h4 className="text-xl font-bold text-slate-100 flex items-center gap-2">
@@ -304,68 +412,27 @@ export const HardwareRecommendationSheet: React.FC<HardwareRecommendationSheetPr
             </h4>
             <p className="text-xs text-slate-400 mt-1 max-w-3xl">
               {lang === "es"
-                ? "Selección verificada de Mini PCs (Minisforum, Beelink, Geekom, GMKtec, Bosgame, Bmax), arquitectura Apple Silicon de memoria unificada, estaciones NVIDIA AI y equipos Microsoft con enlaces directos."
-                : "Verified lineup of Mini PCs (Minisforum, Beelink, Geekom, GMKtec, Bosgame, Bmax), Apple Silicon unified memory, NVIDIA AI stations, and Microsoft devices with direct search links."}
+                ? "Selección actualizada de Mini PCs (Minisforum, GMKtec, Beelink, Geekom, Bosgame), servidores ECC (Dell PowerEdge, Lenovo ThinkSystem, Supermicro), Apple Silicon, NVIDIA Blackwell y equipos Microsoft."
+                : "Updated lineup of Mini PCs (Minisforum, GMKtec, Beelink, Geekom, Bosgame), ECC servers (Dell PowerEdge, Lenovo ThinkSystem, Supermicro), Apple Silicon, NVIDIA Blackwell, and Microsoft workstations."}
             </p>
           </div>
 
-          {/* Filtros de Categoría */}
+          {/* Filtros Dinámicos de Categoría */}
           <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-slate-950/80 border border-slate-800">
-            <button
-              type="button"
-              onClick={() => setBrandCategoryFilter("all")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all cursor-pointer ${
-                brandCategoryFilter === "all"
-                  ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40"
-                  : "text-slate-400 hover:text-slate-200"
-              }`}
-            >
-              {lang === "es" ? "Todos (11)" : "All (11)"}
-            </button>
-            <button
-              type="button"
-              onClick={() => setBrandCategoryFilter("minipc_x86")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all cursor-pointer ${
-                brandCategoryFilter === "minipc_x86"
-                  ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40"
-                  : "text-slate-400 hover:text-slate-200"
-              }`}
-            >
-              Mini PCs x86 (7)
-            </button>
-            <button
-              type="button"
-              onClick={() => setBrandCategoryFilter("apple_silicon")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all cursor-pointer ${
-                brandCategoryFilter === "apple_silicon"
-                  ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40"
-                  : "text-slate-400 hover:text-slate-200"
-              }`}
-            >
-              Apple Silicon (2)
-            </button>
-            <button
-              type="button"
-              onClick={() => setBrandCategoryFilter("nvidia_ai")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all cursor-pointer ${
-                brandCategoryFilter === "nvidia_ai"
-                  ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40"
-                  : "text-slate-400 hover:text-slate-200"
-              }`}
-            >
-              NVIDIA AI (1)
-            </button>
-            <button
-              type="button"
-              onClick={() => setBrandCategoryFilter("mobile_workstation")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all cursor-pointer ${
-                brandCategoryFilter === "mobile_workstation"
-                  ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40"
-                  : "text-slate-400 hover:text-slate-200"
-              }`}
-            >
-              Microsoft Mobile (1)
-            </button>
+            {brandFilterTabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setBrandCategoryFilter(tab.id)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all cursor-pointer ${
+                  brandCategoryFilter === tab.id
+                    ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
+              >
+                {tab.label} ({tab.count})
+              </button>
+            ))}
           </div>
         </div>
 
@@ -378,10 +445,12 @@ export const HardwareRecommendationSheet: React.FC<HardwareRecommendationSheetPr
               Geekom: "border-purple-500/40 bg-purple-500/15 text-purple-300",
               GMKtec: "border-cyan-500/40 bg-cyan-500/15 text-cyan-300",
               Bosgame: "border-blue-500/40 bg-blue-500/15 text-blue-300",
-              Bmax: "border-indigo-500/40 bg-indigo-500/15 text-indigo-300",
+              Dell: "border-sky-500/40 bg-sky-500/15 text-sky-300",
+              Lenovo: "border-rose-500/40 bg-rose-500/15 text-rose-300",
+              Supermicro: "border-indigo-500/40 bg-indigo-500/15 text-indigo-300",
               Apple: "border-slate-400/40 bg-slate-300/15 text-slate-200",
               NVIDIA: "border-lime-500/40 bg-lime-500/15 text-lime-300",
-              Microsoft: "border-sky-500/40 bg-sky-500/15 text-sky-300",
+              Microsoft: "border-teal-500/40 bg-teal-500/15 text-teal-300",
             };
             const badgeClass = brandBadgeColors[item.brand] || "border-slate-700 bg-slate-800 text-slate-300";
 
@@ -404,7 +473,7 @@ export const HardwareRecommendationSheet: React.FC<HardwareRecommendationSheetPr
                     <h5 className="text-sm font-bold text-slate-100 group-hover:text-cyan-300 transition-colors">
                       {item.model}
                     </h5>
-                    <p className="text-[11px] font-mono text-slate-400 mt-1 line-clamp-1">
+                    <p className="text-[11px] font-mono text-slate-400 mt-1 line-clamp-1" title={item.specsSummary}>
                       {item.specsSummary}
                     </p>
                   </div>
@@ -467,7 +536,7 @@ export const HardwareRecommendationSheet: React.FC<HardwareRecommendationSheetPr
           </span>
         </div>
         <span className="shrink-0 text-[11px] font-mono text-slate-400">
-          OSS Atlas Architecture Engine v1.0
+          OSS Atlas Architecture Engine v2.0
         </span>
       </div>
     </div>

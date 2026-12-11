@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { getPool } from "@/lib/server/db";
 import { generateDeterministicEmbedding } from "@/lib/server/embedding";
+import { checkRateLimit, verifyAdminRequest } from "@/lib/server/security";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +10,20 @@ const SingleRepoSchema = z.object({
   name: z.string().min(2, "El nombre debe tener al menos 2 caracteres").max(120),
   slug: z.string().min(2, "El slug debe tener al menos 2 caracteres").max(120),
   category: z.enum(["AUTH", "DBS", "PAYMENTS", "AI"]),
-  license: z.enum(["MIT", "Apache-2.0", "PostgreSQL", "BSL-1.1", "AGPL-3.0", "MPL-2.0", "GPL-3.0"]).default("Apache-2.0"),
+  license: z
+    .enum([
+      "MIT",
+      "Apache-2.0",
+      "PostgreSQL",
+      "BSD-3-Clause",
+      "BSD-2-Clause",
+      "ISC",
+      "AGPL-3.0",
+      "MPL-2.0",
+      "GPL-3.0",
+      "BSL-1.1",
+    ])
+    .default("Apache-2.0"),
   description: z.string().min(5, "La descripción debe tener al menos 5 caracteres").max(2000),
   content: z.string().optional(),
   stars: z.coerce.number().int().nonnegative().default(0),
@@ -201,6 +215,19 @@ async function syncSingleRepo(repo: z.infer<typeof SingleRepoSchema>) {
  */
 export async function POST(request: NextRequest) {
   try {
+    const rl = checkRateLimit(request, "catalog-sync", 30, 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Demasiadas solicitudes de sincronización. Intenta nuevamente en unos segundos." },
+        { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } }
+      );
+    }
+
+    const auth = verifyAdminRequest(request);
+    if (!auth.ok) {
+      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    }
+
     const rawBody = await request.json().catch(() => null);
     if (!rawBody) {
       return NextResponse.json(
@@ -333,7 +360,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         error: "Error interno al sincronizar el catálogo",
-        details: error instanceof Error ? error.message : String(error),
+        ...(process.env.NODE_ENV !== "production"
+          ? { details: error instanceof Error ? error.message : String(error) }
+          : {}),
       },
       { status: 500 }
     );

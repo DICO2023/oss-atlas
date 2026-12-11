@@ -70,8 +70,21 @@ export async function generateArchitecture(prompt: string): Promise<RagArchitect
     };
   }
 
-  // Tomar hasta 4 herramientas principales para construir el mapa multicapa
-  const selectedTools = results.slice(0, 4);
+  // Tomar hasta 4 herramientas principales diversificadas por cada una de las 4 capas (AUTH, DBS, PAYMENTS, AI)
+  const targetCategories = ["AUTH", "DBS", "PAYMENTS", "AI"] as const;
+  const selectedTools: typeof results = [];
+  for (const cat of targetCategories) {
+    const bestInCat = results.find((r) => r.category === cat && !selectedTools.some((s) => s.repo_id === r.repo_id));
+    if (bestInCat) {
+      selectedTools.push(bestInCat);
+    }
+  }
+  for (const r of results) {
+    if (selectedTools.length >= 4) break;
+    if (!selectedTools.some((s) => s.repo_id === r.repo_id)) {
+      selectedTools.push(r);
+    }
+  }
   const domain = determineDomain(prompt);
 
   // Mapear los nodos arquitectónicos a partir de los registros de PostgreSQL
@@ -90,6 +103,7 @@ export async function generateArchitecture(prompt: string): Promise<RagArchitect
 
     return {
       layer,
+      category: r.category,
       tool_name: r.tool_name,
       license: r.license,
       health_score: Number(r.health_score),
@@ -98,6 +112,7 @@ export async function generateArchitecture(prompt: string): Promise<RagArchitect
       vector_cosine: vectorCosine,
       rationale,
       integration_trigger: trigger,
+      status: r.status || "APPROVED",
     };
   });
 

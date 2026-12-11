@@ -6,8 +6,14 @@ export const dynamic = "force-dynamic";
 
 const QuerySchema = z.object({
   category: z.enum(["AUTH", "DBS", "PAYMENTS", "AI"]).optional(),
-  license: z.enum(["MIT", "Apache-2.0", "PostgreSQL", "BSL-1.1"]).optional(),
-  limit: z.coerce.number().int().min(1).max(200).default(50),
+  license: z
+    .string()
+    .trim()
+    .min(1)
+    .max(60)
+    .regex(/^[A-Za-z0-9._\-\s+]+$/, "Licencia inválida")
+    .optional(),
+  limit: z.coerce.number().int().min(1).max(500).default(200),
 });
 
 /** GET /api/v1/catalog?category=&license=&limit= — catálogo desde PostgreSQL. */

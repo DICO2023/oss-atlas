@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { getPool } from "@/lib/server/db";
 import { generateDeterministicEmbedding } from "@/lib/server/embedding";
+import { checkRateLimit, verifyAdminRequest } from "@/lib/server/security";
+import { CURATED_122_CATALOG } from "@/lib/curated122Catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -40,9 +42,20 @@ const OSI_APPROVED_LICENSES = new Set([
   "PostgreSQL",
   "AGPL-3.0",
   "GPL-3.0",
+  "GPL-2.0",
+  "LGPL-3.0",
   "MPL-2.0",
   "ISC",
+  "0BSD",
+  "Unlicense",
+]);
+
+const SOURCE_AVAILABLE_LICENSES = new Set([
   "BSL-1.1",
+  "SSPL-1.0",
+  "RSALv2",
+  "Elastic-2.0",
+  "AAL",
 ]);
 
 function parseOwnerRepo(input: string): { owner: string; repo: string } | null {
@@ -55,51 +68,44 @@ function parseOwnerRepo(input: string): { owner: string; repo: string } | null {
   return { owner: match[1], repo: match[2].replace(/\.git$/i, "") };
 }
 
-function detectCategory(topics: string[], desc: string, name: string): "AUTH" | "DBS" | "PAYMENTS" | "AI" {
+function detectCategory(
+  slug: string,
+  topics: string[],
+  desc: string,
+  name: string
+): "AUTH" | "DBS" | "PAYMENTS" | "AI" {
+  // 1. Si el slug pertenece a la taxonomía curada oficial, respetar su categoría asignada
+  const curatedMatch = CURATED_122_CATALOG.find(
+    (item) => item.slug.toLowerCase() === slug.toLowerCase()
+  );
+  if (curatedMatch) {
+    return curatedMatch.category;
+  }
+
   const text = `${name} ${desc} ${topics.join(" ")}`.toLowerCase();
 
-  if (
-    text.includes("ai") ||
-    text.includes("llm") ||
-    text.includes("agent") ||
-    text.includes("rag") ||
-    text.includes("gpt") ||
-    text.includes("whisper") ||
-    text.includes("neural") ||
-    text.includes("tts") ||
-    text.includes("copilot") ||
-    text.includes("inference")
-  ) {
-    return "AI";
-  }
+  // Usar límites de palabra (\b) para evitar falsos positivos (ej. "mail", "chain", "domain", "available")
+  const hasAuthSignal =
+    /\b(auth|authentication|authorization|iam|oauth|oauth2|oidc|sso|identity|jwt|saml|passkey|passkeys|webauthn|rbac|abac|rebac|zanzibar|keycloak|ldap|kerberos|waf)\b/i.test(
+      text
+    );
+  const hasPaymentsSignal =
+    /\b(payment|payments|billing|subscription|subscriptions|stripe|invoice|invoicing|checkout|fintech|ledger|accounting|ecommerce|e-commerce|commerce|banking|ach|crypto-payment|metering)\b/i.test(
+      text
+    );
+  const hasAiSignal =
+    /\b(ai|llm|llms|genai|agent|agents|agentic|rag|gpt|whisper|neural|tts|copilot|inference|langchain|llamaindex|ollama|vllm|embeddings|prompt|transformer|diffusion)\b/i.test(
+      text
+    );
+  const hasDbsSignal =
+    /\b(database|databases|dbms|sql|nosql|postgres|postgresql|pgvector|vector-database|vector-search|search-engine|olap|oltp|timeseries|time-series|graph-database|sqlite|redis|cache|object-storage|s3|clickhouse|meilisearch|qdrant)\b/i.test(
+      text
+    );
 
-  if (
-    text.includes("auth") ||
-    text.includes("iam") ||
-    text.includes("oauth") ||
-    text.includes("oidc") ||
-    text.includes("sso") ||
-    text.includes("identity") ||
-    text.includes("jwt") ||
-    text.includes("saml") ||
-    text.includes("passkey")
-  ) {
-    return "AUTH";
-  }
-
-  if (
-    text.includes("payment") ||
-    text.includes("billing") ||
-    text.includes("subscription") ||
-    text.includes("stripe") ||
-    text.includes("invoice") ||
-    text.includes("checkout") ||
-    text.includes("fintech") ||
-    text.includes("ledger")
-  ) {
-    return "PAYMENTS";
-  }
-
+  if (hasPaymentsSignal) return "PAYMENTS";
+  if (hasAuthSignal) return "AUTH";
+  if (hasDbsSignal && !hasAiSignal) return "DBS";
+  if (hasAiSignal) return "AI";
   return "DBS";
 }
 
@@ -124,6 +130,14 @@ function estimateSavings(category: string, name: string): string {
  */
 export async function POST(request: NextRequest) {
   try {
+    const rl = checkRateLimit(request, "github-evaluate", 20, 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Límite de auditorías por minuto alcanzado. Espera unos segundos e intenta de nuevo." },
+        { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } }
+      );
+    }
+
     const rawBody = await request.json().catch(() => null);
     const parsed = EvaluateSchema.safeParse(rawBody);
     if (!parsed.success) {
@@ -134,6 +148,12 @@ export async function POST(request: NextRequest) {
     }
 
     const { url, autoIngest } = parsed.data;
+    if (autoIngest) {
+      const auth = verifyAdminRequest(request);
+      if (!auth.ok) {
+        return NextResponse.json({ error: auth.error }, { status: auth.status });
+      }
+    }
     const repoInfo = parseOwnerRepo(url);
     if (!repoInfo) {
       return NextResponse.json(
@@ -184,20 +204,19 @@ export async function POST(request: NextRequest) {
 
     const ghData: GitHubRepoResponse = await ghRes.json();
 
-    // 2. Comprobar Dockerfile
+    // 2. Comprobar Dockerfile o docker-compose / compose
     let hasDockerfile = false;
     try {
-      const dockerRes = await fetch(
-        `https://api.github.com/repos/${owner}/${repo}/contents/Dockerfile`,
-        { headers }
-      );
-      hasDockerfile = dockerRes.ok;
-      if (!hasDockerfile) {
-        const composeRes = await fetch(
-          `https://api.github.com/repos/${owner}/${repo}/contents/docker-compose.yml`,
+      const dockerCandidates = ["Dockerfile", "docker-compose.yml", "docker-compose.yaml", "compose.yml", "compose.yaml"];
+      for (const file of dockerCandidates) {
+        const res = await fetch(
+          `https://api.github.com/repos/${owner}/${repo}/contents/${file}`,
           { headers }
         );
-        hasDockerfile = composeRes.ok;
+        if (res.ok) {
+          hasDockerfile = true;
+          break;
+        }
       }
     } catch {
       hasDockerfile = false;
@@ -227,11 +246,15 @@ export async function POST(request: NextRequest) {
     else if (stars >= 1000) securityScore = 87;
     else if (stars >= 300) securityScore = 80;
 
-    const spdx = ghData.license?.spdx_id || "UNKNOWN";
+    const rawSpdx = ghData.license?.spdx_id || "UNKNOWN";
+    const spdx = rawSpdx === "NOASSERTION" ? (ghData.license?.name || "CUSTOM") : rawSpdx;
     const isOsi = OSI_APPROVED_LICENSES.has(spdx);
+    const isSourceAvailable = SOURCE_AVAILABLE_LICENSES.has(spdx);
 
     if (isOsi) {
       securityScore = Math.min(100, securityScore + 2);
+    } else if (isSourceAvailable) {
+      securityScore = Math.max(40, securityScore - 12);
     } else {
       securityScore = Math.max(30, securityScore - 25);
     }
@@ -264,7 +287,11 @@ export async function POST(request: NextRequest) {
 
     if (!isOsi) {
       if (status !== "REJECTED") status = "CONDITIONAL";
-      reasons.push(`Licencia '${spdx}' no reconocida como estándar OSI permisivo.`);
+      if (isSourceAvailable) {
+        reasons.push(`Licencia '${spdx}' es Source-Available (no aprobada por OSI); revisar restricciones comerciales.`);
+      } else {
+        reasons.push(`Licencia '${spdx}' no reconocida como estándar OSI aprobado.`);
+      }
     }
 
     if (daysSincePush > 180) {
@@ -284,19 +311,20 @@ export async function POST(request: NextRequest) {
       reasons.push("Cumple con todos los estándares B2B de OSS Atlas (actividad reciente, licencia aprobada, documentación y tracción comunitaria).");
     }
 
-    const category = detectCategory(ghData.topics || [], ghData.description || "", ghData.name);
+    const fullSlug = `${owner}/${repo}`;
+    const category = detectCategory(fullSlug, ghData.topics || [], ghData.description || "", ghData.name);
     const savings = estimateSavings(category, ghData.name);
     const dockerCommand = hasDockerfile
-      ? `docker run -d --name ${repo} -p 8080:8080 ${owner}/${repo}:latest`
-      : `docker run -d --name ${repo} ${owner}/${repo}:latest`;
+      ? `git clone https://github.com/${owner}/${repo}.git && cd ${repo} && docker compose up -d`
+      : `# Verificar imagen oficial en https://github.com/${owner}/${repo}#installation`;
 
     const auditSummary = {
       name: ghData.name,
-      slug: `${owner}/${repo}`,
+      slug: fullSlug,
       url: ghData.html_url,
       description: ghData.description || `Herramienta de arquitectura B2B: ${ghData.name}`,
       category,
-      license: isOsi ? spdx : "Apache-2.0",
+      license: spdx,
       stars: ghData.stargazers_count,
       forks: ghData.forks_count,
       openIssues: ghData.open_issues_count,
@@ -432,7 +460,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         error: "Error interno al auditar el repositorio de GitHub.",
-        details: error instanceof Error ? error.message : String(error),
+        ...(process.env.NODE_ENV !== "production"
+          ? { details: error instanceof Error ? error.message : String(error) }
+          : {}),
       },
       { status: 500 }
     );

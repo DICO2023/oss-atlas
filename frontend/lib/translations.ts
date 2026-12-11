@@ -38,15 +38,15 @@ export const TRANSLATIONS = {
     heroMetricSavedTimeTitle: 'Tiempo Ahorrado / Proyecto',
     heroMetricSavedTimeVal: '15 a 20 Horas',
     heroMetricSavedTimeSub: 'Validación curada B2B',
-    heroMetricTeamCapTitle: 'Capacidad Ágil del Equipo',
-    heroMetricTeamCapVal: '126h Netas / Sem',
-    heroMetricTeamCapSub: '9 Ing. × 14h (70% Focus)',
+    heroMetricTeamCapTitle: 'Licencia & Soberanía',
+    heroMetricTeamCapVal: '100% Open Source',
+    heroMetricTeamCapSub: 'MIT · Cero Paywalls',
     heroMetricRateLimitTitle: 'Evasión Rate-Limit GitHub',
-    heroMetricRateLimitVal: 'ETag + Token Bucket',
-    heroMetricRateLimitSub: '< 2,000 pts/min GraphQL',
+    heroMetricRateLimitVal: 'ETag + Caché 304',
+    heroMetricRateLimitSub: 'Auditoría On-Demand',
     heroMetricRagasTitle: 'Fidelidad RAGAS',
     heroMetricRagasVal: '100% Zero-Hallucination',
-    heroMetricRagasSub: 'Colchón: 5 Días Buffer',
+    heroMetricRagasSub: 'Umbral Coseno ≥ 0.78',
 
     // Categories Section
     categoriesBadge: 'Taxonomía Estructural Normalizada',
@@ -88,7 +88,7 @@ export const TRANSLATIONS = {
     cardDockerCopied: 'Comando Docker Copiado',
     cardCopyDocker: 'Copiar Docker Run',
     cardInspect: 'Inspeccionar',
-    cardIntegrationGuide: 'Guía Integración (.md & .pdf) [Win/Mac]',
+    cardIntegrationGuide: 'Guía Integración (.md & .pdf) [Win/Mac/Linux]',
     cardProBadge: 'OPEN SOURCE',
     cardDownloadBadge: 'DESCARGAR',
 
@@ -111,94 +111,13 @@ export const TRANSLATIONS = {
     ragTabSoftwareBlueprint: 'Capas 1-4: Arquitectura de Software',
     ragTabHardwarePhysical: 'Capa 0: Hardware Recomendado & Diagrama Radar',
 
-    // Pricing Section
-    pricingBadge: '💎 MODELO OPEN-CORE & MONETIZACIÓN B2B',
-    pricingTitle: 'Planes Diseñados para Arquitectos y Equipos de Ingeniería',
-    pricingSubtitle: 'Conserva el control total de tu infraestructura sin ataduras propietarias. Desbloquea guías de integración (.md y .pdf), consultas ilimitadas al Arquitecto RAG y soporte prioritario.',
-    pricingMonthly: 'Facturación Mensual',
-    pricingAnnual: 'Facturación Anual',
-    pricingAnnualDiscount: 'AHORRA 20% (2 MESES GRATIS)',
-    pricingCurrentPlan: 'Plan Actual (Activo)',
-    pricingBaseIncluded: 'Plan Base Incluido',
-    pricingUpgradePro: 'Mejorar a Pro Architecture',
-    pricingProActive: 'Plan Activo • Ver Factura',
-    pricingGetEnterprise: 'Contratar Enterprise Hub',
-    pricingEnterpriseActive: 'Plan Enterprise Activo',
-    pricingGuarantee: 'Garantía de reembolso de 14 días sin preguntas.',
-    pricingInvoiceNotice: 'Factura legal B2B para deducción tributaria.',
-    pricingInstantNotice: 'Activación inmediata con token de acceso corporativo.',
-
-    // Pricing Cards
-    pricingTier1Badge: 'OPEN-CORE LIBRE',
-    pricingTier1Desc: 'Para desarrolladores independientes que buscan explorar herramientas open source evaluadas.',
-    pricingTier1Freq: 'USD / siempre libre',
-    pricingTier1F1: 'Acceso al Catálogo de 25 herramientas curadas',
-    pricingTier1F2: 'Búsqueda Híbrida RRF (FTS + vectores halfvec)',
-    pricingTier1F3: 'Cálculo transparente de Health Score ponderado',
-    pricingTier1F4: 'Comandos Docker Run listos para ejecutar',
-    pricingTier1F5: '3 consultas diarias al Arquitecto RAG',
-    pricingTier1F6: 'Guías descargables en Markdown y PDF',
-
-    pricingTier2Recommended: '⭐ RECOMENDADO B2B • MÁS POPULAR',
-    pricingTier2Badge: 'ARQUITECTURA & GUÍAS PRO',
-    pricingTier2Desc: 'Para arquitectos de software, tech leads y consultores B2B que necesitan integrar herramientas rápidamente.',
-    pricingTier2FreqMonth: 'USD / mes',
-    pricingTier2FreqYear: 'USD / año (equiv. $15.8/mes)',
-    pricingTier2F1: 'Descarga de Guías de Integración (.md y .pdf) paso a paso para Windows y macOS',
-    pricingTier2F2: 'Consultas ilimitadas al Arquitecto RAG sin límites diarios',
-    pricingTier2F3: 'Generador de manifiestos unificados (Docker Compose & Terraform)',
-    pricingTier2F4: 'Acceso prioritario al Pipeline de Ingesta Continua (ETags en vivo)',
-    pricingTier2F5: 'Soporte asíncrono de arquitectura con SLA < 12h',
-
-    pricingTier3Badge: 'EQUIPOS & ENTERPRISE',
-    pricingTier3Desc: 'Para empresas y factorías de software con múltiples células que requieren gobernanza y cumplimiento.',
-    pricingTier3FreqMonth: 'USD / mes',
-    pricingTier3FreqYear: 'USD / año (equiv. $40.8/mes)',
-    pricingTier3F1: 'Todo lo incluido en Pro Architecture',
-    pricingTier3F2: 'Licencia multi-asiento para hasta 10 arquitectos',
-    pricingTier3F3: 'Auditorías automáticas de cumplimiento (PCI-DSS, SOC2, HIPAA)',
-    pricingTier3F4: 'Conectores directos a pipelines CI/CD (GitHub / GitLab)',
-    pricingTier3F5: 'Facturación corporativa con RUT / Tax ID / NIT',
-    pricingTier3F6: 'Sesión 1-on-1 de revisión arquitectónica con EdisonPEÑA (Iotdico)',
-
     // RAG bubble labels
     ragQueryHeader: 'Consulta de Arquitectura B2B',
     ragDomainLabel: 'Dominio',
 
-    // Checkout Modal
-    checkoutTitle: 'CHECKOUT SEGURO B2B',
-    checkoutSsl: 'SSL 256-BIT ENCRIPTADO',
-    checkoutIssuedBy: 'Facturación oficial emitida por EdisonPEÑA (Iotdico) · Dominio ossatlas.iotdico.com',
-    checkoutPlanSelected: 'Plan Seleccionado',
-    checkoutCorpEmail: 'Correo Corporativo *',
-    checkoutCompanyName: 'Empresa / Razón Social *',
-    checkoutTaxId: 'RUT / Tax ID / NIT (Para factura)',
-    checkoutPaymentMethod: 'Método de Pago',
-    checkoutPaypalOption: '🅿️ PayPal (Tarjeta Internacional / Saldo USD Global)',
-    checkoutWeniaOption: '💎 Wenia • Criptoactivo USDW (Paridad 1:1 USD - Bancolombia)',
-    checkoutBankOption: '🏦 Transferencia Bancaria B2B (Factura Legal)',
-    checkoutSubtotal: 'Subtotal:',
-    checkoutAnnualDiscount: 'Descuento 2 Meses Gratis (Anual):',
-    checkoutTaxes: 'Impuestos (B2B Exportación):',
-    checkoutTotalToPay: 'Total a Facturar:',
-    checkoutExempt: '$0.00 USD (Exento)',
-    checkoutProcessing: 'Validando Facturación B2B...',
-    checkoutConfirmBtn: 'Confirmar y Activar Suscripción',
-    checkoutSuccessTitle: '¡Suscripción B2B Confirmada y Activa!',
-    checkoutSuccessSubtitle: 'Tu acceso ha sido activado inmediatamente.',
-    checkoutInvoice: 'Factura:',
-    checkoutTotalPaid: 'Total Pagado:',
-    checkoutTokenTitle: 'Token de Acceso B2B Generado:',
-    checkoutTokenNotice: 'Guardado automáticamente en tu navegador para desbloquear las descargas y el Asistente RAG.',
-    checkoutBenefitsUnlocked: 'Beneficios Inmediatamente Desbloqueados:',
-    checkoutBenefit1: 'Descarga de Guías de Integración (.md y .pdf) para Windows y macOS',
-    checkoutBenefit2: 'Consultas ilimitadas al Arquitecto RAG con contexto PostgreSQL 16',
-    checkoutBenefit3: 'Generador de manifiestos unificados (Docker Compose & Terraform)',
-    checkoutContinueBtn: '🚀 Continuar y Explorar OSS Atlas Pro',
-
     // Guide Modal
     guideTitle: 'Guía de Integración:',
-    guideSubtitle: 'Paso a paso técnico multiplataforma para entornos Windows (PowerShell/WSL2) y macOS (Homebrew/Zsh).',
+    guideSubtitle: 'Paso a paso técnico tri-plataforma para Windows (PowerShell/WSL2), macOS (Homebrew/Colima) y Linux (Docker Engine/systemd).',
     guideCategory: 'Categoría B2B',
     guideHealthScore: 'Health Score',
     guideDifficulty: 'Dificultad',
@@ -242,9 +161,9 @@ export const TRANSLATIONS = {
     scopePillar3Point2: 'Plano técnico con triggers de integración por microservicio',
     scopePillar3Point3: 'Manifiestos unificados y comandos Docker listos para producción',
 
-    scopePillar4Badge: 'Multiplataforma & On-Demand',
+    scopePillar4Badge: 'Tri-Plataforma & On-Demand',
     scopePillar4Title: '4. Guías (.md & .pdf) y Auditoría On-Demand de GitHub',
-    scopePillar4Desc: 'Manuales de despliegue paso a paso para Windows (WSL2/PowerShell) y macOS (Colima/Apple Silicon). Además, somete cualquier repositorio de GitHub a nuestra auditoría automatizada en segundos.',
+    scopePillar4Desc: 'Manuales de despliegue paso a paso para Windows (WSL2/PowerShell), macOS (Colima/Apple Silicon) y Linux (Docker Engine/systemd). Además, somete cualquier repositorio de GitHub a nuestra auditoría automatizada en segundos.',
     scopePillar4Point1: 'Descarga vectorial de informes PDF ejecutivos y Markdown',
     scopePillar4Point2: 'Evaluador On-Demand: pega un enlace de GitHub y audítalo en vivo',
     scopePillar4Point3: 'Ingesta inmediata al catálogo si cumple los criterios de calidad B2B',
@@ -281,7 +200,7 @@ export const TRANSLATIONS = {
     ragNodeConditionalWarning: 'Advertencia de Mantenimiento: Esta herramienta fue incorporada con estado condicional (en observación).',
 
     // Footer
-    footerAudit: 'DICTAMEN AUDITORÍA PMO & FRONTEND: APROBADO SIN RESERVAS (10/10 Checkpoints)',
+    footerAudit: 'AUDITORÍA DE CALIDAD OSS ATLAS: 100% OPEN SOURCE (MIT) · RAGAS & ETag VERIFICADOS',
     footerCopyright: '© 2026 OSS Atlas · Una iniciativa de Iotdico',
     footerCreatedBy: 'Creado por EdisonPEÑA (ossatlas.iotdico.com)',
   },
@@ -323,15 +242,15 @@ export const TRANSLATIONS = {
     heroMetricSavedTimeTitle: 'Saved Time / Project',
     heroMetricSavedTimeVal: '15 to 20 Hours',
     heroMetricSavedTimeSub: 'Curated B2B Validation',
-    heroMetricTeamCapTitle: 'Agile Team Capacity',
-    heroMetricTeamCapVal: '126 Net Hrs / Wk',
-    heroMetricTeamCapSub: '9 Eng. × 14h (70% Focus)',
+    heroMetricTeamCapTitle: 'License & Sovereignty',
+    heroMetricTeamCapVal: '100% Open Source',
+    heroMetricTeamCapSub: 'MIT · Zero Paywalls',
     heroMetricRateLimitTitle: 'GitHub Rate-Limit Evasion',
-    heroMetricRateLimitVal: 'ETag + Token Bucket',
-    heroMetricRateLimitSub: '< 2,000 pts/min GraphQL',
+    heroMetricRateLimitVal: 'ETag + 304 Cache',
+    heroMetricRateLimitSub: 'On-Demand Auditing',
     heroMetricRagasTitle: 'RAGAS Fidelity',
     heroMetricRagasVal: '100% Zero-Hallucination',
-    heroMetricRagasSub: 'Buffer: 5-Day Safety Net',
+    heroMetricRagasSub: 'Cosine Threshold ≥ 0.78',
 
     // Categories Section
     categoriesBadge: 'Normalized Structural Taxonomy',
@@ -373,7 +292,7 @@ export const TRANSLATIONS = {
     cardDockerCopied: 'Docker Command Copied',
     cardCopyDocker: 'Copy Docker Run',
     cardInspect: 'Inspect',
-    cardIntegrationGuide: 'Integration Guide (.md & .pdf) [Win/Mac]',
+    cardIntegrationGuide: 'Integration Guide (.md & .pdf) [Win/Mac/Linux]',
     cardProBadge: 'OPEN SOURCE',
     cardDownloadBadge: 'DOWNLOAD',
 
@@ -396,94 +315,13 @@ export const TRANSLATIONS = {
     ragTabSoftwareBlueprint: 'Layers 1-4: Software Architecture',
     ragTabHardwarePhysical: 'Layer 0: Recommended Hardware & Radar',
 
-    // Pricing Section
-    pricingBadge: '💎 OPEN-CORE MODEL & B2B MONETIZATION',
-    pricingTitle: 'Plans Built for Software Architects & Engineering Teams',
-    pricingSubtitle: 'Retain full sovereignty over your infrastructure with zero proprietary lock-in. Unlock step-by-step guides (.md and .pdf), unlimited RAG queries, and priority support.',
-    pricingMonthly: 'Monthly Billing',
-    pricingAnnual: 'Annual Billing',
-    pricingAnnualDiscount: 'SAVE 20% (2 MONTHS FREE)',
-    pricingCurrentPlan: 'Current Plan (Active)',
-    pricingBaseIncluded: 'Base Plan Included',
-    pricingUpgradePro: 'Upgrade to Pro Architecture',
-    pricingProActive: 'Active Plan • View Invoice',
-    pricingGetEnterprise: 'Get Enterprise Hub',
-    pricingEnterpriseActive: 'Enterprise Plan Active',
-    pricingGuarantee: '14-day no-questions-asked refund guarantee.',
-    pricingInvoiceNotice: 'Official B2B invoice for tax deduction.',
-    pricingInstantNotice: 'Immediate activation with corporate access token.',
-
-    // Pricing Cards
-    pricingTier1Badge: 'OPEN-CORE FREE',
-    pricingTier1Desc: 'For independent developers exploring evaluated open-source tools.',
-    pricingTier1Freq: 'USD / free forever',
-    pricingTier1F1: 'Access to curated catalog of 25+ tools',
-    pricingTier1F2: 'Hybrid Search RRF (FTS + halfvec vectors)',
-    pricingTier1F3: 'Transparent weighted Health Score calculation',
-    pricingTier1F4: 'Ready-to-run Docker commands',
-    pricingTier1F5: '3 daily queries to RAG Architect',
-    pricingTier1F6: 'Downloadable Markdown and PDF guides',
-
-    pricingTier2Recommended: '⭐ RECOMMENDED B2B • MOST POPULAR',
-    pricingTier2Badge: 'ARCHITECTURE & PRO GUIDES',
-    pricingTier2Desc: 'For software architects, tech leads, and B2B consultants needing rapid tool integration.',
-    pricingTier2FreqMonth: 'USD / mo',
-    pricingTier2FreqYear: 'USD / yr (equiv. $15.8/mo)',
-    pricingTier2F1: 'Download step-by-step Integration Guides (.md & .pdf) for Windows and macOS',
-    pricingTier2F2: 'Unlimited daily queries to RAG Architect',
-    pricingTier2F3: 'Unified manifest generator (Docker Compose & Terraform)',
-    pricingTier2F4: 'Priority access to Continuous Ingestion Pipeline (live ETags)',
-    pricingTier2F5: 'Asynchronous architecture support with < 12h SLA',
-
-    pricingTier3Badge: 'TEAMS & ENTERPRISE',
-    pricingTier3Desc: 'For enterprises and software factories with multiple squads requiring governance and compliance.',
-    pricingTier3FreqMonth: 'USD / mo',
-    pricingTier3FreqYear: 'USD / yr (equiv. $40.8/mo)',
-    pricingTier3F1: 'Everything in Pro Architecture included',
-    pricingTier3F2: 'Multi-seat license for up to 10 architects',
-    pricingTier3F3: 'Automated compliance audits (PCI-DSS, SOC2, HIPAA)',
-    pricingTier3F4: 'Direct connectors to CI/CD pipelines (GitHub / GitLab)',
-    pricingTier3F5: 'Corporate invoicing with Tax ID / RUT / VAT',
-    pricingTier3F6: '1-on-1 architectural review session with EdisonPEÑA (Iotdico)',
-
     // RAG bubble labels
     ragQueryHeader: 'B2B Architecture Query',
     ragDomainLabel: 'Domain',
 
-    // Checkout Modal
-    checkoutTitle: 'SECURE B2B CHECKOUT',
-    checkoutSsl: '256-BIT ENCRYPTED SSL',
-    checkoutIssuedBy: 'Official billing issued by EdisonPEÑA (Iotdico) · Domain ossatlas.iotdico.com',
-    checkoutPlanSelected: 'Selected Plan',
-    checkoutCorpEmail: 'Corporate Email *',
-    checkoutCompanyName: 'Company / Legal Entity *',
-    checkoutTaxId: 'Tax ID / RUT / VAT (For invoice)',
-    checkoutPaymentMethod: 'Payment Method',
-    checkoutPaypalOption: '🅿️ PayPal (Global USD / Credit & Debit Card)',
-    checkoutWeniaOption: '💎 Wenia • USDW Cryptoasset (1:1 USD Peg - Bancolombia)',
-    checkoutBankOption: '🏦 B2B Bank Transfer (Official Invoice)',
-    checkoutSubtotal: 'Subtotal:',
-    checkoutAnnualDiscount: '2 Months Free Discount (Annual):',
-    checkoutTaxes: 'Taxes (B2B Cross-border Export):',
-    checkoutTotalToPay: 'Total to Invoice:',
-    checkoutExempt: '$0.00 USD (Exempt)',
-    checkoutProcessing: 'Validating B2B Billing...',
-    checkoutConfirmBtn: 'Confirm & Activate Subscription',
-    checkoutSuccessTitle: 'B2B Subscription Confirmed & Active!',
-    checkoutSuccessSubtitle: 'Your access has been immediately granted.',
-    checkoutInvoice: 'Invoice:',
-    checkoutTotalPaid: 'Total Paid:',
-    checkoutTokenTitle: 'Generated B2B Access Token:',
-    checkoutTokenNotice: 'Automatically stored in your browser to unlock downloads and the RAG Assistant.',
-    checkoutBenefitsUnlocked: 'Immediately Unlocked Features:',
-    checkoutBenefit1: 'Download Step-by-Step Integration Guides (.md & .pdf) for Windows and macOS',
-    checkoutBenefit2: 'Unlimited queries to the RAG Architect with live PostgreSQL 16 context',
-    checkoutBenefit3: 'Unified multi-tier manifest generator (Docker Compose & Terraform)',
-    checkoutContinueBtn: '🚀 Continue & Explore OSS Atlas Pro',
-
     // Guide Modal
     guideTitle: 'Integration Guide:',
-    guideSubtitle: 'Multi-platform step-by-step for Windows (PowerShell/WSL2) and macOS (Homebrew/Zsh).',
+    guideSubtitle: 'Tri-platform step-by-step for Windows (PowerShell/WSL2), macOS (Homebrew/Colima) and Linux (Docker Engine/systemd).',
     guideCategory: 'B2B Category',
     guideHealthScore: 'Health Score',
     guideDifficulty: 'Difficulty',
@@ -527,9 +365,9 @@ export const TRANSLATIONS = {
     scopePillar3Point2: 'Technical blueprint with microservice integration triggers',
     scopePillar3Point3: 'Unified manifests and production-ready Docker run commands',
 
-    scopePillar4Badge: 'Multi-Platform & On-Demand',
+    scopePillar4Badge: 'Tri-Platform & On-Demand',
     scopePillar4Title: '4. Guides (.md & .pdf) and On-Demand GitHub Audit',
-    scopePillar4Desc: 'Step-by-step deployment manuals for Windows (WSL2/PowerShell) and macOS (Colima/Apple Silicon). Plus, submit any GitHub repo to our automated auditor in seconds.',
+    scopePillar4Desc: 'Step-by-step deployment manuals for Windows (WSL2/PowerShell), macOS (Colima/Apple Silicon) and Linux (Docker Engine/systemd). Plus, submit any GitHub repo to our automated auditor in seconds.',
     scopePillar4Point1: 'Vectorized executive PDF reports and Markdown downloads',
     scopePillar4Point2: 'On-Demand Evaluator: paste any GitHub URL and audit it live',
     scopePillar4Point3: 'Instant catalog ingestion if it meets B2B quality standards',
@@ -566,7 +404,7 @@ export const TRANSLATIONS = {
     ragNodeConditionalWarning: 'Maintenance Caveat: This tool was ingested under conditional status (under observation).',
 
     // Footer
-    footerAudit: 'PMO & FRONTEND AUDIT: APPROVED WITHOUT RESERVATION (10/10 Checkpoints)',
+    footerAudit: 'OSS ATLAS QUALITY AUDIT: 100% OPEN SOURCE (MIT) · RAGAS & ETag VERIFIED',
     footerCopyright: '© 2026 OSS Atlas · An initiative by Iotdico',
     footerCreatedBy: 'Created by EdisonPEÑA (ossatlas.iotdico.com)',
   },
@@ -575,6 +413,8 @@ export const TRANSLATIONS = {
 export const TOOL_DESCRIPTIONS_EN: Record<string, string> = {
   'postgres/postgres':
     "The world's most advanced open-source relational database engine. Strict ACID compliance, native extensions, and proven MVCC concurrency.",
+  'supabase/supabase':
+    'BaaS platform on PostgreSQL with native support for HNSW indexes (m=16, ef_construction=64), 16-bit halfvec vectors reducing RAM usage by 50%, and simple lexical search.',
   'supabase/postgres-pgvector':
     'BaaS platform on PostgreSQL with native support for HNSW indexes (m=16, ef_construction=64), 16-bit halfvec vectors reducing RAM usage by 50%, and simple lexical search.',
   'qdrant/qdrant':
@@ -605,30 +445,50 @@ export const TOOL_DESCRIPTIONS_EN: Record<string, string> = {
     'Data framework connecting enterprise data sources to LLMs for precise contextual retrieval and structured RAG pipelines.',
   'langchain-ai/langchain':
     'Comprehensive framework for developing context-aware applications powered by language models, agents, and retrieval chains.',
+  'zackriya-solutions/meetily':
+    'Privacy-first self-hosted AI meeting assistant capturing audio locally with Whisper/Parakeet transcription and Ollama summaries. Private alternative to Granola ($14/mo).',
   'meetily/meetily':
-    'Self-hosted AI meeting transcription and notes assistant. Private alternative to Granola ($14/mo) processing audio locally with zero data leakage.',
+    'Privacy-first self-hosted AI meeting assistant capturing audio locally with Whisper/Parakeet transcription and Ollama summaries. Private alternative to Granola ($14/mo).',
+  'mutonby/openshorts':
+    'Open-source 9:16 vertical short clip generator with face tracking and auto-subtitles. Free alternative to OpusClip ($15/mo) with zero watermarks or limits.',
   'openshorts/openshorts':
-    'Automated short clip and reels generator from long-form videos with AI. Open-source alternative to OpusClip ($15/mo) with zero watermarks or limits.',
+    'Open-source 9:16 vertical short clip generator with face tracking and auto-subtitles. Free alternative to OpusClip ($15/mo) with zero watermarks or limits.',
   'presenton/presenton':
-    'Interactive presentation and corporate deck generator with AI. Open-source alternative to Gamma ($12/mo) with native PDF/HTML export and no credit caps.',
+    'Open-source AI presentation generator and API exporting editable .PPTX and PDF decks with custom templates. Alternative to Gamma ($12/mo).',
+  'sgl-project/sglang':
+    'High-performance LLM and multimodal serving engine with RadixAttention and structured JSON decoding for on-premise GPU clusters.',
   'topview/topview-3d-builder':
     'Interactive 3D modeling, rendering and visualization engine for B2B catalogs and architectural digital twins. Open-source alternative to Spline ($25/mo).',
+  'resemble-ai/chatterbox':
+    'MIT-licensed expressive neural text-to-speech (TTS) and zero-shot local voice cloning engine. Open-source alternative to ElevenLabs ($22/mo).',
   'voicestudio/voicestudio':
     'Ultra-realistic text-to-speech (TTS) and AI voice cloning studio. Open-source alternative to ElevenLabs ($22/mo) with zero character tier billing.',
   'copilotkit/copilotkit':
     'Framework for embedding in-app AI copilots and contextual agent assistants in React/Next.js. Alternative to per-seat ChatGPT Pro subscriptions ($200/mo).',
+  'lfnovo/open-notebook':
+    'Self-hosted, privacy-first alternative to Google NotebookLM ($15/mo) for multi-document RAG research, notes, and local audio overviews.',
   'opennotebook/opennotebook':
-    'Self-hosted augmented research notebook and multi-document RAG workspace. Private alternative to Google NotebookLM and Notion AI ($15/mo).',
+    'Self-hosted, privacy-first alternative to Google NotebookLM ($15/mo) for multi-document RAG research, notes, and local audio overviews.',
+  'tashfeenahmed/freellmapi':
+    'Local-first LLM gateway aggregating multiple providers behind an OpenAI-compatible /v1 endpoint with automatic failover and encrypted local key storage.',
   'freellmapi/freellmapi':
-    'High-concurrency LLM gateway and proxy balancer for enterprise AI workloads. Alternative to Claude enterprise seat pricing ($200/seat) with automatic failover.',
+    'Local-first LLM gateway aggregating multiple providers behind an OpenAI-compatible /v1 endpoint with automatic failover and encrypted local key storage.',
+  'itzcrazykns/vane':
+    'Self-hosted conversational AI search engine (formerly Perplexica) combining SearXNG and local Ollama models. Private alternative to Perplexity Pro ($20/mo).',
   'vane/vane':
-    'Conversational AI search engine with real-time academic citations and web retrieval. Self-hosted alternative to Perplexity Pro ($20/mo) for enterprise intranets.',
+    'Self-hosted conversational AI search engine (formerly Perplexica) combining SearXNG and local Ollama models. Private alternative to Perplexity Pro ($20/mo).',
   'upscayl/upscayl':
-    'AI-powered 4x/8x image super-resolution upscaler using local Real-ESRGAN models. Open-source alternative to Topaz Labs Gigapixel ($29/mo).',
+    'AI-powered 4x/8x image super-resolution upscaler using local Real-ESRGAN models on Vulkan. Open-source alternative to Topaz Labs Gigapixel ($29/mo).',
+  'dyad-sh/dyad':
+    'Local-first open-source full-stack AI app builder. Private alternative to Lovable and v0 ($25/mo) with 100% source code ownership.',
   'dyad/dyad':
-    'Full-stack application builder and generative AI prototyping studio. Alternative to Lovable ($25/mo) with full, unencumbered React/Node.js code export.',
+    'Local-first open-source full-stack AI app builder. Private alternative to Lovable and v0 ($25/mo) with 100% source code ownership.',
+  'ace-music/ace-step-1.5':
+    'Open-weight local AI music generator supporting vocals and instrumentals on your own GPU. Self-hosted alternative to Suno ($10/mo).',
   'treblo/treblo':
     'Commercial AI music, beat and soundscape generator. Open-source alternative to Suno ($10/mo) with full commercial usage rights and stem export.',
+  'docling-project/docling':
+    'Enterprise open-source document parsing engine converting complex PDFs, tables, and Office files into structured RAG-ready Markdown and JSON.',
 };
 
 export function getToolDescription(slug: string, fallbackDescription: string, lang: Language): string {

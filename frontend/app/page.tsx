@@ -1,7 +1,5 @@
 'use client';
 
-// https://share.gemini.google/XnsITNsohkKp
-
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   TRANSLATIONS,
@@ -21,7 +19,18 @@ import { CURATED_122_CATALOG, type CuratedRepoTarget } from '@/lib/curated122Cat
 
 export type CategoryId = 'ALL' | 'AUTH' | 'DBS' | 'PAYMENTS' | 'AI';
 
-export type LicenseType = 'MIT' | 'Apache-2.0' | 'PostgreSQL' | 'BSL-1.1' | 'AGPL-3.0' | 'GPL-3.0' | 'MPL-2.0';
+export type LicenseType =
+  | 'MIT'
+  | 'Apache-2.0'
+  | 'PostgreSQL'
+  | 'BSD-3-Clause'
+  | 'BSD-2-Clause'
+  | 'ISC'
+  | 'AGPL-3.0'
+  | 'GPL-3.0'
+  | 'MPL-2.0'
+  | 'BSL-1.1'
+  | string;
 
 export interface CategoryItem {
   id: Exclude<CategoryId, 'ALL'>;
@@ -66,6 +75,7 @@ export interface OpenSourceTool {
 
 export interface RagArchitectureNode {
   layer: string;
+  category?: Exclude<CategoryId, 'ALL'>;
   toolName: string;
   license: LicenseType;
   healthScore: number;
@@ -94,18 +104,6 @@ export interface B2BScenario {
   executiveSummary: string;
   nodes: RagArchitectureNode[];
   sqlHybridQuerySnippet: string;
-}
-
-export interface WbsMilestone {
-  phase: string;
-  title: string;
-  dateRange: string;
-  owner: string;
-  role: string;
-  shift: 'Tarde (1pm-5pm)' | 'Noche (6pm-10pm)' | 'Tarde/Noche' | 'Autónomo / Intensivo' | 'Autónomo / Lanzamiento' | string;
-  deliverableRef: string;
-  status: 'COMPLETED' | 'ACTIVE' | 'BUFFER_LOCKED';
-  technicalHighlight: string;
 }
 
 const CATEGORIES_DATA: CategoryItem[] = [
@@ -162,18 +160,28 @@ const CATEGORIES_DATA: CategoryItem[] = [
 function getToolSavingsB2B(slug: string, category: string): string {
   const norm = (slug || '').toLowerCase().trim();
   const specificMap: Record<string, string> = {
+    'zackriya-solutions/meetily': 'Ahorro de $14 USD / mes vs Granola',
     'meetily/meetily': 'Ahorro de $14 USD / mes vs Granola',
+    'mutonby/openshorts': 'Ahorro de $15 USD / mes vs OpusClip',
     'openshorts/openshorts': 'Ahorro de $15 USD / mes vs OpusClip',
     'presenton/presenton': 'Ahorro de $12 USD / mes vs Gamma',
+    'sgl-project/sglang': 'Ahorro de $1,200 USD / mes vs APIs GPU Cloud',
     'topview/topview-3d-builder': 'Ahorro de $25 USD / mes vs Spline 3D',
+    'resemble-ai/chatterbox': 'Ahorro de $22 USD / mes vs ElevenLabs',
     'voicestudio/voicestudio': 'Ahorro de $22 USD / mes vs ElevenLabs',
     'copilotkit/copilotkit': 'Ahorro de $200 USD / mes vs ChatGPT Pro',
+    'lfnovo/open-notebook': 'Ahorro de $15 USD / mes vs NotebookLM',
     'opennotebook/opennotebook': 'Ahorro de $15 USD / mes vs NotebookLM',
-    'freellmapi/freellmapi': 'Ahorro de $200 USD / mes vs Claude Max',
+    'tashfeenahmed/freellmapi': 'Ahorro de $100 USD / mes vs OpenRouter / API Gateways',
+    'freellmapi/freellmapi': 'Ahorro de $100 USD / mes vs OpenRouter / API Gateways',
+    'itzcrazykns/vane': 'Ahorro de $20 USD / mes vs Perplexity Pro',
     'vane/vane': 'Ahorro de $20 USD / mes vs Perplexity Pro',
     'upscayl/upscayl': 'Ahorro de $29 USD / mes vs Topaz Labs',
+    'dyad-sh/dyad': 'Ahorro de $25 USD / mes vs Lovable',
     'dyad/dyad': 'Ahorro de $25 USD / mes vs Lovable',
+    'ace-music/ace-step-1.5': 'Ahorro de $10 USD / mes vs Suno',
     'treblo/treblo': 'Ahorro de $10 USD / mes vs Suno',
+    'docling-project/docling': 'Ahorro de $300 USD / mes vs Parsers PDF SaaS',
   };
   if (specificMap[norm]) return specificMap[norm];
   if (category === 'AUTH') return '$2,400 USD / mes en licencias MAU B2B';
@@ -186,7 +194,7 @@ const FEATURED_TOOLS_CATALOG: OpenSourceTool[] = [
   {
     id: 'tool-supabase-pgvector',
     name: 'Supabase + pgvector (v0.7+ halfvec)',
-    slug: 'supabase/postgres-pgvector',
+    slug: 'supabase/supabase',
     category: 'DBS',
     license: 'Apache-2.0',
     healthScore: 98,
@@ -233,7 +241,7 @@ const FEATURED_TOOLS_CATALOG: OpenSourceTool[] = [
     id: 'tool-meilisearch-engine',
     name: 'Meilisearch + LangChain RAG Orchestrator',
     slug: 'meilisearch/meilisearch',
-    category: 'AI',
+    category: 'DBS',
     license: 'MIT',
     healthScore: 96,
     healthBreakdown: {
@@ -245,7 +253,7 @@ const FEATURED_TOOLS_CATALOG: OpenSourceTool[] = [
     lastSyncEtag: 'W/"7c6d5e4f3a2b-graphql-batch"',
     description:
       'Motor de búsqueda ultra-rápido en Rust acoplado con orquestación LangChain para recuperación híbrida sub-50ms, tolerancia a errores tipográficos y filtrado facetado de SKUs.',
-    dockerCommand: 'docker run -it --rm -p 7700:7700 -v $(pwd)/meili_data:/meili_data getmeili/meilisearch:v1.10',
+    dockerCommand: 'docker run -it --rm -p 7700:7700 -v $(pwd)/meili_data:/meili_data getmeili/meilisearch:v1.12',
     integrationDifficulty: 'Baja',
     triggers: ['Document Chunk Ingestion Queue', 'Hybrid Semantic + Keyword Query', 'RAGAS Context Validator'],
     dependencies: ['Rust Runtime / Binary', 'FastAPI Async Worker', 'LangChain Core'],
@@ -278,33 +286,33 @@ const FEATURED_TOOLS_CATALOG: OpenSourceTool[] = [
   {
     id: 'tool-meetily',
     name: 'Meetily AI Meeting Assistant',
-    slug: 'meetily/meetily',
+    slug: 'Zackriya-Solutions/meetily',
     category: 'AI',
     license: 'MIT',
     healthScore: 95,
     healthBreakdown: { commitVelocity: 95, securityStructural: 94, communityDocs: 96 },
-    stars: '6.8k',
-    lastSyncEtag: 'W/"meetily-ai-v1"',
-    description: 'Asistente de transcripción y minutas de reuniones con IA auto-hospedado. Alternativa privada a Granola ($14/mes) que procesa audio localmente sin enviar datos a terceros.',
-    dockerCommand: 'docker run -d --name meetily-app -p 3010:3000 -v meetily_data:/app/data meetily/meetily:latest',
+    stars: '8.0k',
+    lastSyncEtag: 'W/"meetily-ai-v2"',
+    description: 'Asistente de transcripción y minutas de reuniones con IA auto-hospedado. Alternativa privada a Granola ($14/mes) que procesa audio localmente con Whisper/Parakeet y Ollama.',
+    dockerCommand: 'git clone https://github.com/Zackriya-Solutions/meetily.git && cd meetily && docker compose up -d',
     integrationDifficulty: 'Baja',
     triggers: ['Meeting Audio Stream', 'Whisper Transcription Hook', 'Executive Summary Webhook'],
-    dependencies: ['Docker Engine', 'Whisper Local / API', 'FFmpeg'],
+    dependencies: ['Docker Engine', 'Whisper / Parakeet Local', 'Ollama'],
     rrfBaseRank: 5,
     selfHostedSavingsB2B: 'Ahorro de $14 USD / mes vs Granola',
   },
   {
     id: 'tool-openshorts',
     name: 'OpenShorts Video AI Generator',
-    slug: 'openshorts/openshorts',
+    slug: 'mutonby/openshorts',
     category: 'AI',
-    license: 'Apache-2.0',
+    license: 'MIT',
     healthScore: 95,
     healthBreakdown: { commitVelocity: 96, securityStructural: 93, communityDocs: 95 },
-    stars: '9.2k',
-    lastSyncEtag: 'W/"openshorts-v1"',
-    description: 'Generador automatizado de clips cortos y shorts para redes a partir de videos largos con IA. Alternativa open-source a OpusClip ($15/mes) sin marcas de agua ni límites.',
-    dockerCommand: 'docker run -d --name openshorts -p 8085:8080 -v openshorts_media:/data/media openshorts/openshorts:latest',
+    stars: '4.0k',
+    lastSyncEtag: 'W/"openshorts-v2"',
+    description: 'Generador open-source de clips verticales 9:16 con seguimiento facial y subtítulos automáticos. Alternativa libre a OpusClip ($15/mes) sin marcas de agua ni límites.',
+    dockerCommand: 'git clone https://github.com/mutonby/openshorts.git && cd openshorts && docker compose up -d',
     integrationDifficulty: 'Media',
     triggers: ['Video Ingestion Pipeline', 'Silence & Speaker Detection', 'Viral Moment Cropper'],
     dependencies: ['Docker Engine', 'FFmpeg 6+', 'GPU CUDA / Apple Silicon Metal'],
@@ -316,67 +324,67 @@ const FEATURED_TOOLS_CATALOG: OpenSourceTool[] = [
     name: 'Presenton AI Slide Builder',
     slug: 'presenton/presenton',
     category: 'AI',
-    license: 'MIT',
+    license: 'Apache-2.0',
     healthScore: 94,
     healthBreakdown: { commitVelocity: 92, securityStructural: 95, communityDocs: 94 },
     stars: '5.4k',
-    lastSyncEtag: 'W/"presenton-v1"',
-    description: 'Generador de presentaciones interactivas y decks corporativos con IA. Alternativa a Gamma ($12/mes) con exportación nativa a PDF/HTML sin costo por créditos.',
-    dockerCommand: 'docker run -d --name presenton-app -p 3012:3000 -v presenton_decks:/app/decks presenton/presenton:latest',
+    lastSyncEtag: 'W/"presenton-v2"',
+    description: 'Generador open-source de presentaciones editables en PowerPoint (.PPTX) y PDF con IA y plantillas propias. Alternativa a Gamma ($12/mes) sin créditos.',
+    dockerCommand: 'docker run -it --name presenton -p 5000:80 -v ./app_data:/app_data ghcr.io/presenton/presenton:latest',
     integrationDifficulty: 'Baja',
-    triggers: ['Markdown Presentation Compile', 'Slide Outline AI Generation', 'Export Vector PDF'],
-    dependencies: ['Node.js 20+ / Docker', 'Chromium Headless / Puppeteer'],
+    triggers: ['Markdown Presentation Compile', 'Slide Outline AI Generation', 'Export Editable PPTX/PDF'],
+    dependencies: ['Docker Engine', 'Ollama / OpenAI-compatible API'],
     rrfBaseRank: 7,
     selfHostedSavingsB2B: 'Ahorro de $12 USD / mes vs Gamma',
   },
   {
-    id: 'tool-topview-3d',
-    name: 'TopView 3D Builder & Visualizer',
-    slug: 'topview/topview-3d-builder',
+    id: 'tool-sglang',
+    name: 'SGLang Structured LLM Serving',
+    slug: 'sgl-project/sglang',
     category: 'AI',
     license: 'Apache-2.0',
-    healthScore: 93,
-    healthBreakdown: { commitVelocity: 91, securityStructural: 94, communityDocs: 93 },
-    stars: '4.3k',
-    lastSyncEtag: 'W/"topview-3d-v1"',
-    description: 'Motor de modelado, renderizado y visualización 3D interactiva para catálogos y arquitectura B2B. Alternativa a Spline y Meshy AI ($25/mes) basada en WebGL.',
-    dockerCommand: 'docker run -d --name topview-3d -p 8086:8080 -v topview_models:/models topview/topview-3d-builder:latest',
+    healthScore: 97,
+    healthBreakdown: { commitVelocity: 99, securityStructural: 96, communityDocs: 96 },
+    stars: '40.0k',
+    lastSyncEtag: 'W/"sglang-v2"',
+    description: 'Motor de inferencia ultrarrápido con RadixAttention y salidas JSON estructuradas para servir LLMs y modelos multimodales en GPUs on-premise.',
+    dockerCommand: 'docker run --gpus all -p 30000:30000 lmsysorg/sglang:latest python3 -m sglang.launch_server --model-path meta-llama/Llama-3.1-8B-Instruct',
     integrationDifficulty: 'Media',
-    triggers: ['GLTF/GLB Asset Ingestion', 'Procedural Mesh Generation', 'WebGL Canvas Stream'],
-    dependencies: ['Three.js / WebGL 2.0', 'Docker Engine'],
+    triggers: ['RadixAttention Prefix Cache', 'Structured JSON Grammar Output', 'OpenAI-Compatible Batch Serving'],
+    dependencies: ['NVIDIA CUDA 12+', 'Docker Engine + NVIDIA Container Toolkit'],
     rrfBaseRank: 8,
-    selfHostedSavingsB2B: 'Ahorro de $25 USD / mes vs Spline 3D',
+    selfHostedSavingsB2B: 'Ahorro de $1,200 USD / mes vs APIs GPU Cloud',
   },
   {
-    id: 'tool-voicestudio',
-    name: 'VoiceStudio AI Voice & TTS',
-    slug: 'voicestudio/voicestudio',
+    id: 'tool-chatterbox',
+    name: 'Chatterbox AI Voice & TTS',
+    slug: 'resemble-ai/chatterbox',
     category: 'AI',
     license: 'MIT',
     healthScore: 96,
     healthBreakdown: { commitVelocity: 97, securityStructural: 95, communityDocs: 96 },
-    stars: '11.8k',
-    lastSyncEtag: 'W/"voicestudio-v1"',
-    description: 'Estación de síntesis de voz, texto a voz (TTS) ultrarrealista y clonación vocal con IA. Alternativa open-source a ElevenLabs ($22/mes) sin límites de caracteres.',
-    dockerCommand: 'docker run -d --name voicestudio -p 7860:7860 -v voicestudio_models:/models voicestudio/voicestudio:latest',
+    stars: '27.1k',
+    lastSyncEtag: 'W/"chatterbox-v2"',
+    description: 'Modelo open-source bajo licencia MIT de síntesis de voz (TTS) expresiva y clonación vocal local. Alternativa libre a ElevenLabs ($22/mes) sin límites de caracteres.',
+    dockerCommand: 'git clone https://github.com/resemble-ai/chatterbox.git && cd chatterbox && pip install chatterbox-tts',
     integrationDifficulty: 'Media',
-    triggers: ['TTS Synthesis Stream', 'Voice Clone Reference Sampling', 'Audio Normalization Hook'],
-    dependencies: ['Python 3.10+ / PyTorch', 'CUDA 12+ / Apple Silicon Metal', 'Docker'],
+    triggers: ['TTS Synthesis Stream', 'Zero-Shot Voice Cloning', 'Emotion Control Hook'],
+    dependencies: ['Python 3.10+ / PyTorch', 'CUDA 12+ / Apple Silicon Metal'],
     rrfBaseRank: 9,
     selfHostedSavingsB2B: 'Ahorro de $22 USD / mes vs ElevenLabs',
   },
   {
     id: 'tool-copilotkit',
     name: 'CopilotKit Embedded AI Agents',
-    slug: 'copilotkit/copilotkit',
+    slug: 'CopilotKit/CopilotKit',
     category: 'AI',
     license: 'MIT',
     healthScore: 98,
     healthBreakdown: { commitVelocity: 99, securityStructural: 96, communityDocs: 98 },
-    stars: '16.4k',
-    lastSyncEtag: 'W/"copilotkit-v1"',
+    stars: '18.0k',
+    lastSyncEtag: 'W/"copilotkit-v2"',
     description: 'Framework para integrar copilotos y agentes contextuales con IA directamente en aplicaciones React/Next.js. Alternativa a suscripciones individuales de ChatGPT Pro ($200/mes).',
-    dockerCommand: 'docker run -d --name copilotkit-runtime -p 4000:4000 -e OPENAI_API_KEY=your_key copilotkit/runtime:latest',
+    dockerCommand: 'npx copilotkit@latest init',
     integrationDifficulty: 'Baja',
     triggers: ['DOM State Context Sync', 'Tool Calling Execution', 'In-App Generative UI Render'],
     dependencies: ['React 18/19', 'Next.js 14/15', 'Node.js 20+'],
@@ -385,55 +393,55 @@ const FEATURED_TOOLS_CATALOG: OpenSourceTool[] = [
   },
   {
     id: 'tool-opennotebook',
-    name: 'OpenNotebook AI Knowledge Vault',
-    slug: 'opennotebook/opennotebook',
+    name: 'Open Notebook AI Knowledge Vault',
+    slug: 'lfnovo/open-notebook',
     category: 'AI',
-    license: 'Apache-2.0',
-    healthScore: 94,
-    healthBreakdown: { commitVelocity: 94, securityStructural: 95, communityDocs: 94 },
-    stars: '7.9k',
-    lastSyncEtag: 'W/"opennotebook-v1"',
-    description: 'Cuaderno de investigación aumentada y RAG de documentos multi-formato auto-hospedado. Alternativa privada a Google NotebookLM y Notion AI ($15/mes).',
-    dockerCommand: 'docker run -d --name opennotebook -p 8087:8080 -v opennotebook_docs:/data/vault opennotebook/opennotebook:latest',
+    license: 'MIT',
+    healthScore: 96,
+    healthBreakdown: { commitVelocity: 97, securityStructural: 95, communityDocs: 96 },
+    stars: '40.0k',
+    lastSyncEtag: 'W/"opennotebook-v2"',
+    description: 'Cuaderno de investigación aumentada y RAG de documentos multi-formato auto-hospedado con SurrealDB y generación de podcasts. Alternativa privada a Google NotebookLM ($15/mes).',
+    dockerCommand: 'docker run -d --name open-notebook -p 8502:8502 -p 5055:5055 -v ./notebook_data:/app/data lfnovo/open_notebook:latest-single',
     integrationDifficulty: 'Baja',
-    triggers: ['PDF Document Parsing', 'Vector Embedding Ingestion', 'Cross-Reference Question Answering'],
-    dependencies: ['Docker Engine', 'PostgreSQL / pgvector', 'Tesseract OCR'],
+    triggers: ['PDF Document Parsing', 'Vector Embedding Ingestion', 'Podcast Audio Synthesis'],
+    dependencies: ['Docker Engine', 'SurrealDB', 'Ollama / OpenAI-compatible API'],
     rrfBaseRank: 11,
     selfHostedSavingsB2B: 'Ahorro de $15 USD / mes vs NotebookLM',
   },
   {
     id: 'tool-freellmapi',
     name: 'FreeLLMAPI Unified Gateway',
-    slug: 'freellmapi/freellmapi',
-    category: 'AI',
-    license: 'MIT',
-    healthScore: 95,
-    healthBreakdown: { commitVelocity: 96, securityStructural: 95, communityDocs: 94 },
-    stars: '8.9k',
-    lastSyncEtag: 'W/"freellmapi-v1"',
-    description: 'Gateway de alta concurrencia y balanceador de proxies para múltiples modelos de lenguaje. Alternativa a licencias corporativas de Claude ($200/licencia) con failover automático.',
-    dockerCommand: 'docker run -d --name freellmapi -p 8000:8000 -v freellmapi_conf:/app/config freellmapi/gateway:latest',
-    integrationDifficulty: 'Media',
-    triggers: ['Model Fallback on 429', 'Token Usage Rate Limiting', 'Streaming SSE Router'],
-    dependencies: ['Docker Engine', 'Redis / Memory Cache'],
-    rrfBaseRank: 12,
-    selfHostedSavingsB2B: 'Ahorro de $200 USD / mes vs Claude Max',
-  },
-  {
-    id: 'tool-vane',
-    name: 'Vane Conversational AI Search',
-    slug: 'vane/vane',
+    slug: 'tashfeenahmed/freellmapi',
     category: 'AI',
     license: 'MIT',
     healthScore: 94,
-    healthBreakdown: { commitVelocity: 93, securityStructural: 94, communityDocs: 94 },
-    stars: '6.1k',
-    lastSyncEtag: 'W/"vane-search-v1"',
-    description: 'Buscador conversacional con citas académicas y extracción de fuentes en tiempo real. Alternativa auto-hospedada a Perplexity Pro ($20/mes) para intranet empresarial.',
-    dockerCommand: 'docker run -d --name vane-search -p 3014:3000 -v vane_cache:/app/cache vane/vane:latest',
+    healthBreakdown: { commitVelocity: 95, securityStructural: 94, communityDocs: 93 },
+    stars: '3.0k',
+    lastSyncEtag: 'W/"freellmapi-v2"',
+    description: 'Proxy local-first que agrega y balancea endpoints de múltiples proveedores LLM bajo formato estándar OpenAI /v1 con failover automático y llaves cifradas localmente.',
+    dockerCommand: 'git clone https://github.com/tashfeenahmed/freellmapi.git && cd freellmapi && npm install && npm run start',
+    integrationDifficulty: 'Media',
+    triggers: ['Model Fallback on 429', 'Token Usage Rate Limiting', 'Streaming SSE Router'],
+    dependencies: ['Node.js 20+ / Docker', 'Encrypted Local Key Store'],
+    rrfBaseRank: 12,
+    selfHostedSavingsB2B: 'Ahorro de $100 USD / mes vs OpenRouter / API Gateways',
+  },
+  {
+    id: 'tool-vane',
+    name: 'Vane (ex-Perplexica) AI Search',
+    slug: 'ItzCrazyKns/Vane',
+    category: 'AI',
+    license: 'MIT',
+    healthScore: 96,
+    healthBreakdown: { commitVelocity: 96, securityStructural: 95, communityDocs: 96 },
+    stars: '22.0k',
+    lastSyncEtag: 'W/"vane-search-v2"',
+    description: 'Buscador conversacional con citas verificadas (anteriormente Perplexica) que combina SearXNG y Ollama en tiempo real. Alternativa auto-hospedada a Perplexity Pro ($20/mes).',
+    dockerCommand: 'git clone https://github.com/ItzCrazyKns/Vane.git && cd Vane && docker compose up -d',
     integrationDifficulty: 'Baja',
-    triggers: ['Web Crawler Query Dispatch', 'Source Citation Synthesizer', 'Reranking Evaluation'],
-    dependencies: ['Node.js / Docker', 'SearXNG / Web Search API'],
+    triggers: ['SearXNG Metasearch Dispatch', 'Source Citation Synthesizer', 'Deep Research Mode'],
+    dependencies: ['Docker Engine', 'SearXNG', 'Ollama / LLM Provider'],
     rrfBaseRank: 13,
     selfHostedSavingsB2B: 'Ahorro de $20 USD / mes vs Perplexity Pro',
   },
@@ -445,49 +453,49 @@ const FEATURED_TOOLS_CATALOG: OpenSourceTool[] = [
     license: 'AGPL-3.0',
     healthScore: 97,
     healthBreakdown: { commitVelocity: 98, securityStructural: 96, communityDocs: 97 },
-    stars: '32.5k',
-    lastSyncEtag: 'W/"upscayl-v1"',
-    description: 'Escalador y mejorador de resolución de imágenes 4x/8x por IA mediante modelos Real-ESRGAN locales. Alternativa open-source a Topaz Labs ($29/mes).',
-    dockerCommand: 'docker run -d --name upscayl-core -p 8088:8080 -v upscayl_output:/data/output upscayl/upscayl-cli:latest',
+    stars: '35.0k',
+    lastSyncEtag: 'W/"upscayl-v2"',
+    description: 'Escalador y mejorador de resolución de imágenes 4x/8x por IA mediante modelos Real-ESRGAN locales sobre Vulkan. Alternativa open-source a Topaz Labs ($29/mes).',
+    dockerCommand: 'git clone https://github.com/upscayl/upscayl.git && cd upscayl && npm install && npm run dev',
     integrationDifficulty: 'Baja',
-    triggers: ['Batch Image Upscaling Task', 'Vulkan/CUDA Tensor Acceleration', 'Sharpening Filter Hook'],
-    dependencies: ['Vulkan SDK / GPU Driver', 'Docker Engine'],
+    triggers: ['Batch Image Upscaling Task', 'Vulkan GPU Tensor Acceleration', 'Sharpening Filter Hook'],
+    dependencies: ['Vulkan-compatible GPU', 'Desktop Runtime (Linux/macOS/Windows)'],
     rrfBaseRank: 14,
     selfHostedSavingsB2B: 'Ahorro de $29 USD / mes vs Topaz Labs',
   },
   {
     id: 'tool-dyad',
-    name: 'Dyad Full-Stack App Builder',
-    slug: 'dyad/dyad',
+    name: 'Dyad Local Full-Stack App Builder',
+    slug: 'dyad-sh/dyad',
     category: 'AI',
     license: 'Apache-2.0',
     healthScore: 95,
-    healthBreakdown: { commitVelocity: 95, securityStructural: 94, communityDocs: 95 },
-    stars: '8.1k',
-    lastSyncEtag: 'W/"dyad-builder-v1"',
-    description: 'Constructor de aplicaciones full-stack y prototipado asistido por IA generativa. Alternativa a Lovable ($25/mes) con exportación libre de código React/Node.js.',
-    dockerCommand: 'docker run -d --name dyad-builder -p 3016:3000 -v dyad_workspaces:/workspaces dyad/dyad:latest',
-    integrationDifficulty: 'Media',
-    triggers: ['Full-Stack Scaffold Generation', 'Database Schema Migration', 'Live Preview Hot-Reload'],
-    dependencies: ['Node.js 20+', 'Docker Engine', 'PostgreSQL / SQLite'],
+    healthBreakdown: { commitVelocity: 96, securityStructural: 94, communityDocs: 95 },
+    stars: '15.0k',
+    lastSyncEtag: 'W/"dyad-builder-v2"',
+    description: 'Constructor local open-source de aplicaciones full-stack asistido por IA. Alternativa local a Lovable y v0 ($25/mes) conservando 100% la propiedad del código fuente.',
+    dockerCommand: 'git clone https://github.com/dyad-sh/dyad.git && cd dyad && npm install && npm start',
+    integrationDifficulty: 'Baja',
+    triggers: ['Full-Stack Scaffold Generation', 'Local Git Versioning', 'Live Preview Hot-Reload'],
+    dependencies: ['Node.js 20+', 'Electron / Desktop Runtime', 'Local or Cloud LLM Key'],
     rrfBaseRank: 15,
     selfHostedSavingsB2B: 'Ahorro de $25 USD / mes vs Lovable',
   },
   {
-    id: 'tool-treblo',
-    name: 'Treblo AI Music Generator',
-    slug: 'treblo/treblo',
+    id: 'tool-acestep',
+    name: 'ACE-Step Local AI Music Engine',
+    slug: 'ACE-Music/ACE-Step-1.5',
     category: 'AI',
     license: 'MIT',
-    healthScore: 94,
-    healthBreakdown: { commitVelocity: 94, securityStructural: 94, communityDocs: 94 },
-    stars: '5.9k',
-    lastSyncEtag: 'W/"treblo-music-v1"',
-    description: 'Generador de música, instrumentales y paisajes sonoros comerciales por IA. Alternativa open-source a Suno ($10/mes) con derechos de uso y pistas multicanal libres.',
-    dockerCommand: 'docker run -d --name treblo-music -p 7862:7860 -v treblo_audio:/audio treblo/treblo:latest',
+    healthScore: 95,
+    healthBreakdown: { commitVelocity: 96, securityStructural: 94, communityDocs: 95 },
+    stars: '15.8k',
+    lastSyncEtag: 'W/"acestep-music-v2"',
+    description: 'Motor abierto de generación de música con voces e instrumentales en GPU local. Alternativa open-source a Suno ($10/mes) con control total sobre pistas y derechos.',
+    dockerCommand: 'git clone https://github.com/ACE-Music/ACE-Step-1.5.git && cd ACE-Step-1.5 && pip install -e .',
     integrationDifficulty: 'Media',
-    triggers: ['Audio Stem Generation', 'MusicGen Transformer Inference', 'WAV/MP3 Export Pipeline'],
-    dependencies: ['PyTorch / AudioCraft', 'CUDA 12+ / Apple Silicon Metal', 'Docker'],
+    triggers: ['Audio Stem Generation', 'Diffusion Music Inference', 'WAV/MP3 Export Pipeline'],
+    dependencies: ['Python 3.10+ / PyTorch', 'CUDA 12+ / Apple Silicon Metal'],
     rrfBaseRank: 16,
     selfHostedSavingsB2B: 'Ahorro de $10 USD / mes vs Suno',
   },
@@ -712,69 +720,6 @@ CREATE INDEX CONCURRENTLY idx_oss_repos_embedding_halfvec
 ON oss_repositories
 USING hnsw ((embedding::halfvec(1536)) halfvec_cosine_ops)
 WITH (m = 16, ef_construction = 64);`,
-  },
-];
-
-const WBS_MILESTONES: WbsMilestone[] = [
-  {
-    phase: 'Fase 1 (Días 1-7)',
-    title: 'Hito 1: Cimientos Aprobados & Esquema Relacional/Vectorial',
-    dateRange: '12 Oct - 18 Oct 2026',
-    owner: 'EdisonPEÑA (Iotdico)',
-    role: 'Lead Architect & Builder',
-    shift: 'Autónomo / Intensivo',
-    deliverableRef: 'Tarea 1 & 4 (Infraestructura Docker pgvector + Design System)',
-    status: 'COMPLETED',
-    technicalHighlight:
-      'Contenedor PostgreSQL 16 + pgvector inicializado con metadatos normalizados atómicos y Design System B2B de alta fidelidad aprobado.',
-  },
-  {
-    phase: 'Fase 2 (Días 8-16)',
-    title: 'Hito 2: Autonomía de Datos & Pipeline Resiliente de Ingesta',
-    dateRange: '19 Oct - 27 Oct 2026',
-    owner: 'EdisonPEÑA (Iotdico)',
-    role: 'Lead Architect & Builder',
-    shift: 'Autónomo / Intensivo',
-    deliverableRef: 'Tarea 1 & 3 (Ingesta Curada + Algoritmo Health Score)',
-    status: 'COMPLETED',
-    technicalHighlight:
-      'Catálogo B2B dinámico con cálculo automático de Health Score ponderado (15% commits + 20% security + 65% docs) y cabeceras ETag.',
-  },
-  {
-    phase: 'Fase 3 (Días 17-24)',
-    title: 'Hito 3: Sinergia de Inteligencia (Búsqueda Híbrida RRF + Next.js)',
-    dateRange: '28 Oct - 04 Nov 2026',
-    owner: 'EdisonPEÑA (Iotdico)',
-    role: 'Lead Architect & Builder',
-    shift: 'Autónomo / Intensivo',
-    deliverableRef: 'Tarea 2 & 4 (Motor RRF k=60 + Integración React/Next.js)',
-    status: 'COMPLETED',
-    technicalHighlight:
-      'Fusión de Rango Recíproco combinando diccionario simple (sin stemming destructivo) e índice HNSW halfvec con latencia sub-50ms.',
-  },
-  {
-    phase: 'Fase 4 (Días 25-29)',
-    title: 'Hito 4: Auditoría Anti-Alucinación RAGAS & Code Freeze',
-    dateRange: '05 Nov - 09 Nov 2026',
-    owner: 'EdisonPEÑA (Iotdico)',
-    role: 'Lead Architect & Builder',
-    shift: 'Autónomo / Intensivo',
-    deliverableRef: 'Tarea 2 (Validación Faithfulness 100% + Code Freeze)',
-    status: 'COMPLETED',
-    technicalHighlight:
-      'Auditoría paramétrica de Context Precision, Context Recall, Faithfulness (1.0) y Answer Relevance. Code Freeze total sin errores TypeScript.',
-  },
-  {
-    phase: 'Fase 5 (Días 30-32)',
-    title: 'Consolidación Documental & Empaquetado Oficial OSS Atlas',
-    dateRange: '10 Nov - 13 Nov 2026',
-    owner: 'EdisonPEÑA (Iotdico)',
-    role: 'Founder & Full Stack AI Engineer',
-    shift: 'Autónomo / Lanzamiento',
-    deliverableRef: 'Tareas 1, 2, 3 y 4 (Empaquetado Docker + ossatlas.iotdico.com)',
-    status: 'COMPLETED',
-    technicalHighlight:
-      'Build de producción en Next.js 15, contenedor Docker acelerador-frontend:latest (347 MB), subdominio ossatlas.iotdico.com y modelo Open-Core activo.',
   },
 ];
 
@@ -1066,6 +1011,28 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
   const [isIngestingFromAudit, setIsIngestingFromAudit] = useState<boolean>(false);
   const [auditError, setAuditError] = useState<string | null>(null);
   const [auditConditionalAccepted, setAuditConditionalAccepted] = useState<boolean>(false);
+  const [adminToken, setAdminToken] = useState<string>('');
+
+  const handleAdminTokenChange = (value: string) => {
+    setAdminToken(value);
+    try {
+      if (value.trim()) {
+        sessionStorage.setItem('oss_atlas_admin_token', value.trim());
+      } else {
+        sessionStorage.removeItem('oss_atlas_admin_token');
+      }
+    } catch {
+      // sessionStorage may be unavailable in restricted contexts
+    }
+  };
+
+  const getAdminHeaders = (): Record<string, string> => {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (adminToken.trim()) {
+      headers['x-admin-token'] = adminToken.trim();
+    }
+    return headers;
+  };
 
   const [customRepoForm, setCustomRepoForm] = useState({
     name: '',
@@ -1141,9 +1108,22 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
       if (storedLang === 'es' || storedLang === 'en') {
         setLang(storedLang);
       }
+      const storedAdminToken = sessionStorage.getItem('oss_atlas_admin_token');
+      if (storedAdminToken) {
+        setAdminToken(storedAdminToken);
+      }
     } catch (e) {
       console.warn('No se pudo recuperar idioma:', e);
     }
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsSyncModalOpen(false);
+        setInspectedGuideTool(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
   const handleRequestIntegrationGuide = (tool: OpenSourceTool) => {
@@ -1219,7 +1199,7 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
     try {
       const res = await fetch('/api/v1/github/evaluate', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAdminHeaders(),
         body: JSON.stringify({ url: slug, autoIngest: true }),
       });
       const data = await res.json();
@@ -1246,7 +1226,7 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
       setSyncFeedback(null);
       const res = await fetch('/api/v1/catalog/sync', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAdminHeaders(),
         body: JSON.stringify({ action: 'sync_preset', presetSlug }),
       });
       const data = await res.json();
@@ -1308,7 +1288,7 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
 
       const res = await fetch('/api/v1/catalog/sync', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAdminHeaders(),
         body: JSON.stringify(payload),
       });
       const data = await res.json();
@@ -1353,7 +1333,7 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
       setSyncFeedback(null);
       const res = await fetch('/api/v1/catalog/sync', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAdminHeaders(),
         body: JSON.stringify({ action: 'reindex_all' }),
       });
       const data = await res.json();
@@ -1425,6 +1405,7 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
             lexicalRank: row.lexical_rank != null ? Number(row.lexical_rank) : null,
             vectorRank: row.vector_rank != null ? Number(row.vector_rank) : null,
             selfHostedSavingsB2B: getToolSavingsB2B(row.slug, row.category),
+            status: (row.status as 'APPROVED' | 'CONDITIONAL' | 'REJECTED') || 'APPROVED',
           }));
           setHybridSearchResults(mapped);
         }
@@ -1516,7 +1497,42 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
     return scoredTools.map((s) => s.tool);
   }, [catalogSearchQuery, hybridSearchResults, catalogTools, selectedCategory]);
 
-  // Final tools list applying the license filter (ALL | Apache-2.0 | MIT)
+  // Dynamic license options derived from active catalog (always prioritizing Apache-2.0, MIT, AGPL-3.0, PostgreSQL)
+  const availableLicenses = useMemo<string[]>(() => {
+    const preferredOrder = ['Apache-2.0', 'MIT', 'AGPL-3.0', 'PostgreSQL', 'GPL-3.0', 'BSD-3-Clause', 'MPL-2.0', 'ISC', 'BSL-1.1'];
+    const present = new Set<string>(['Apache-2.0', 'MIT']);
+    for (const tool of catalogTools) {
+      if (tool.license) present.add(tool.license);
+    }
+    const sorted = Array.from(present).sort((a, b) => {
+      const ia = preferredOrder.indexOf(a);
+      const ib = preferredOrder.indexOf(b);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return a.localeCompare(b);
+    });
+    return ['ALL', ...sorted];
+  }, [catalogTools]);
+
+  // Curated catalog totals & real active/pending balance
+  const curatedUniverseCount = CURATED_122_CATALOG.length;
+  const conditionalToolsCount = useMemo(
+    () => catalogTools.filter((t) => t.status === 'CONDITIONAL').length,
+    [catalogTools]
+  );
+  const curatedMatchedActiveCount = useMemo(() => {
+    return CURATED_122_CATALOG.filter((repo) =>
+      catalogTools.some(
+        (t) =>
+          t.slug.toLowerCase() === repo.slug.toLowerCase() ||
+          t.name.toLowerCase() === repo.name.toLowerCase()
+      )
+    ).length;
+  }, [catalogTools]);
+  const curatedPendingCount = Math.max(0, curatedUniverseCount - curatedMatchedActiveCount);
+
+  // Final tools list applying the license filter
   // CRITICAL: When search query is empty, return [] so NO tool cards appear, keeping the scroll friendly and compact!
   const filteredCatalogTools = useMemo<OpenSourceTool[]>(() => {
     if (!catalogSearchQuery.trim()) {
@@ -1577,14 +1593,17 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
   // Hardware Layer 0 View State
   const [ragActiveView, setRagActiveView] = useState<'software' | 'hardware'>('software');
 
-  // Extract active tools across the 4 layers for Hardware Sizing
+  // Extract active tools across the 4 layers for Hardware Sizing (category-first, fallback to exact layer tag)
   const activeLayersForHardware = useMemo(() => {
     const nodes = currentScenario?.nodes || [];
-    const dbs = nodes.find((n: RagArchitectureNode) => (n.layer || '').toUpperCase().includes('DBS'))?.toolName;
-    const auth = nodes.find((n: RagArchitectureNode) => (n.layer || '').toUpperCase().includes('AUTH'))?.toolName;
-    const payments = nodes.find((n: RagArchitectureNode) => (n.layer || '').toUpperCase().includes('PAYMENT'))?.toolName;
-    const ai = nodes.find((n: RagArchitectureNode) => (n.layer || '').toUpperCase().includes('AI'))?.toolName;
-    return { dbsTool: dbs, authTool: auth, paymentsTool: payments, aiTool: ai };
+    const matchLayer = (cat: 'DBS' | 'AUTH' | 'PAYMENTS' | 'AI', pattern: RegExp) =>
+      nodes.find((n: RagArchitectureNode) => n.category === cat || pattern.test(n.layer || ''))?.toolName;
+    return {
+      dbsTool: matchLayer('DBS', /\((?:dbs?|databases?)\)|\bdbs\b/i),
+      authTool: matchLayer('AUTH', /\((?:auth|iam)\)|\bauth\b/i),
+      paymentsTool: matchLayer('PAYMENTS', /\((?:payments?|billing)\)|\bpayments?\b/i),
+      aiTool: matchLayer('AI', /\((?:ai|rag)\)|\bai\b/i),
+    };
   }, [currentScenario?.nodes]);
 
   // Request live architecture synthesis from /api/v1/rag/architecture (100% Open Source - Unlimited)
@@ -1625,6 +1644,7 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
           sqlHybridQuerySnippet: data.sql_hybrid_query,
           nodes: data.nodes.map((n: any) => ({
             layer: n.layer,
+            category: n.category as Exclude<CategoryId, 'ALL'> | undefined,
             toolName: n.tool_name,
             license: n.license as LicenseType,
             healthScore: Number(n.health_score),
@@ -1633,6 +1653,7 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
             vectorCosine: n.vector_cosine || 0.95,
             rationale: n.rationale,
             integrationTrigger: n.integration_trigger,
+            status: (n.status as 'APPROVED' | 'CONDITIONAL' | 'REJECTED') || 'APPROVED',
           })),
         };
         setLiveRagResponse(scenario);
@@ -2232,7 +2253,11 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                     }}
                     className="w-full py-2.5 px-4 rounded-xl text-xs font-mono font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm"
                   >
-                    <span>⚡ Auditar un Repositorio de GitHub Ahora</span>
+                    <span>
+                      {lang === 'es'
+                        ? '⚡ Auditar un Repositorio de GitHub Ahora'
+                        : '⚡ Audit a GitHub Repository Now'}
+                    </span>
                     <span>→</span>
                   </button>
                 </div>
@@ -2269,7 +2294,7 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                     : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
                 }`}
               >
-                {t.categoriesAllBtn} ({catalogTools.length} {lang === 'es' ? 'Activas' : 'Active'} / 122 {lang === 'es' ? 'Proyectadas' : 'Projected'})
+                {t.categoriesAllBtn} ({catalogTools.length} {lang === 'es' ? 'Activas' : 'Active'} / {curatedUniverseCount} {lang === 'es' ? 'Proyectadas' : 'Projected'})
               </button>
               <button
                 type="button"
@@ -2282,7 +2307,11 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                 className="px-3.5 py-2 rounded-xl text-xs font-mono font-semibold bg-gradient-to-r from-purple-500/20 to-cyan-500/20 hover:from-purple-500/30 hover:to-cyan-500/30 text-cyan-300 border border-cyan-500/40 shadow-sm transition-all cursor-pointer flex items-center gap-1.5"
               >
                 <span>📋</span>
-                <span>{lang === 'es' ? `Ver Saldo de los 122 Repos (${Math.max(0, 122 - catalogTools.length)} pendientes)` : `View 122 Repos Backlog (${Math.max(0, 122 - catalogTools.length)} pending)`}</span>
+                <span>
+                  {lang === 'es'
+                    ? `Ver Saldo del Catálogo Curado (${curatedPendingCount} pendientes)`
+                    : `View Curated Catalog Backlog (${curatedPendingCount} pending)`}
+                </span>
               </button>
             </div>
           </div>
@@ -2291,8 +2320,16 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
             {CATEGORIES_DATA.map((cat: CategoryItem) => {
               const isSelected = selectedCategory === cat.id;
               const activeCount = catalogTools.filter((t) => t.category === cat.id).length;
-              const totalCount = cat.repoCount;
-              const pendingCount = Math.max(0, totalCount - activeCount);
+              const curatedInCat = CURATED_122_CATALOG.filter((r) => r.category === cat.id);
+              const totalCount = curatedInCat.length;
+              const matchedInCat = curatedInCat.filter((repo) =>
+                catalogTools.some(
+                  (t) =>
+                    t.slug.toLowerCase() === repo.slug.toLowerCase() ||
+                    t.name.toLowerCase() === repo.name.toLowerCase()
+                )
+              ).length;
+              const pendingCount = Math.max(0, totalCount - matchedInCat);
               return (
                 <div
                   key={cat.id}
@@ -2429,7 +2466,7 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-mono text-slate-400 mr-1">{t.catalogFilterLicense}</span>
-                {(['ALL', 'Apache-2.0', 'MIT'] as const).map((lic) => {
+                {availableLicenses.map((lic) => {
                   const count =
                     lic === 'ALL'
                       ? searchMatchedTools.length
@@ -2438,7 +2475,7 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                     <button
                       key={lic}
                       type="button"
-                      onClick={() => setSelectedLicenseFilter(lic)}
+                      onClick={() => setSelectedLicenseFilter(lic as 'ALL' | LicenseType)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-mono font-semibold border transition-all cursor-pointer ${
                         selectedLicenseFilter === lic
                           ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300 ring-1 ring-emerald-500/30'
@@ -2580,7 +2617,12 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
             <div className="shrink-0">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-mono text-cyan-300">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span>26 {lang === 'es' ? 'evaluadas' : 'audited'} (1 {lang === 'es' ? 'condicional' : 'conditional'})</span>
+                <span>
+                  {catalogTools.length} {lang === 'es' ? 'evaluadas' : 'audited'} ({conditionalToolsCount}{' '}
+                  {lang === 'es'
+                    ? conditionalToolsCount === 1 ? 'condicional' : 'condicionales'
+                    : 'conditional'})
+                </span>
               </span>
             </div>
           </div>
@@ -2592,7 +2634,7 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                 <span className="text-slate-400 font-semibold">{lang === 'es' ? 'Filtro activo:' : 'Active filter:'}</span>
                 {selectedCategory !== 'ALL' && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-semibold">
-                    <span>🏷️ {CATEGORIES_DATA.find((c) => c.id === selectedCategory)?.name || selectedCategory}</span>
+                    <span>🏷️ {getCategoryName(selectedCategory, lang)}</span>
                     <button
                       type="button"
                       onClick={() => setSelectedCategory('ALL')}
@@ -2647,7 +2689,22 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                     className="text-amber-300 hover:text-amber-200 bg-amber-500/10 border border-amber-500/30 px-3 py-1 rounded-xl transition-all cursor-pointer flex items-center gap-1 font-semibold"
                   >
                     <span>⚡</span>
-                    <span>{lang === 'es' ? `Ver pendientes de esta categoría (${Math.max(0, (CATEGORIES_DATA.find((c) => c.id === selectedCategory)?.repoCount || 0) - catalogTools.filter((t) => t.category === selectedCategory).length)})` : `View pending in this category (${Math.max(0, (CATEGORIES_DATA.find((c) => c.id === selectedCategory)?.repoCount || 0) - catalogTools.filter((t) => t.category === selectedCategory).length)})`}</span>
+                    <span>
+                      {(() => {
+                        const curatedCat = CURATED_122_CATALOG.filter((r) => r.category === selectedCategory);
+                        const matchedCat = curatedCat.filter((repo) =>
+                          catalogTools.some(
+                            (t) =>
+                              t.slug.toLowerCase() === repo.slug.toLowerCase() ||
+                              t.name.toLowerCase() === repo.name.toLowerCase()
+                          )
+                        ).length;
+                        const pendingCat = Math.max(0, curatedCat.length - matchedCat);
+                        return lang === 'es'
+                          ? `Ver pendientes de esta categoría (${pendingCat})`
+                          : `View pending in this category (${pendingCat})`;
+                      })()}
+                    </span>
                   </button>
                 )}
                 <button
@@ -3204,7 +3261,7 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                                 <div>
                                   <div className="flex items-center justify-between gap-1 text-[10px] font-mono mb-1">
                                     <span className={`px-1.5 py-0.5 rounded ${layerColors.bg} ${layerColors.text} font-bold`}>
-                                      PASO {idx + 1}
+                                      {lang === 'es' ? 'PASO' : 'STEP'} {idx + 1}
                                     </span>
                                     <span className="text-slate-400 font-semibold">{node.license}</span>
                                   </div>
@@ -3309,11 +3366,12 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                           </div>
 
                           {/* Warning if tool in this node has CONDITIONAL status */}
-                          {catalogTools.find(
-                            (t) =>
-                              t.name.toLowerCase() === node.toolName.toLowerCase() ||
-                              t.slug.toLowerCase().includes(node.toolName.toLowerCase())
-                          )?.status === 'CONDITIONAL' && (
+                          {(node.status === 'CONDITIONAL' ||
+                            catalogTools.find(
+                              (t) =>
+                                t.name.toLowerCase() === node.toolName.toLowerCase() ||
+                                t.slug.toLowerCase().includes(node.toolName.toLowerCase())
+                            )?.status === 'CONDITIONAL') && (
                             <div className="mt-2 p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[10px] font-mono text-amber-300 flex items-center gap-1.5">
                               <span>⚠️</span>
                               <span>{t.ragNodeConditionalWarning}</span>
@@ -3515,8 +3573,8 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                   </h3>
                   <p className="text-xs text-slate-400 mt-1">
                     {lang === 'es'
-                      ? 'Instrucciones técnicas paso a paso para Windows (PowerShell/WSL2) y macOS (Homebrew/OrbStack).'
-                      : 'Step-by-step instructions for Windows (PowerShell/WSL2) and macOS (Homebrew/OrbStack).'}
+                      ? 'Instrucciones técnicas paso a paso para Windows (PowerShell/WSL2), macOS (Homebrew/Colima) y Linux (Docker Engine/systemd).'
+                      : 'Step-by-step instructions for Windows (PowerShell/WSL2), macOS (Homebrew/Colima) and Linux (Docker Engine/systemd).'}
                   </p>
                 </div>
                 <ul className="space-y-2.5 text-xs text-slate-300 pt-4 border-t border-slate-800">
@@ -3595,10 +3653,10 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                   <span>Pipeline de Ingesta Continua (POST /api/v1/catalog/sync)</span>
                 </div>
                 <h3 id="sync-modal-title" className="text-xl sm:text-2xl font-bold text-white mt-1.5">
-                  Sincronización de Catálogo & Cálculo Semántico
+                  {t.ingestModalTitle}
                 </h3>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Indexación en PostgreSQL 16 con vectorización unitaria <code className="text-cyan-300">halfvec(1536)</code> y Health Score ponderado (15% commits + 20% security + 65% docs).
+                  {t.ingestModalSubtitle}
                 </p>
               </div>
               <button
@@ -3606,8 +3664,50 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                 onClick={() => setIsSyncModalOpen(false)}
                 className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-mono cursor-pointer transition-colors"
               >
-                ✕ Cerrar [ESC]
+                ✕ {lang === 'es' ? 'Cerrar [ESC]' : 'Close [ESC]'}
               </button>
+            </div>
+
+            {/* Admin Session Token Bar (Required for DB writes in Production) */}
+            <div className="p-3 rounded-2xl bg-slate-950/90 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs font-mono">
+              <div className="flex items-center gap-2 text-slate-300">
+                <span
+                  className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${
+                    adminToken.trim()
+                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+                      : 'bg-slate-900 text-slate-400 border-slate-700'
+                  }`}
+                >
+                  {adminToken.trim()
+                    ? (lang === 'es' ? '🔓 TOKEN ADMIN ACTIVO' : '🔓 ADMIN TOKEN SET')
+                    : (lang === 'es' ? '🔒 SOLO LECTURA' : '🔒 READ-ONLY')}
+                </span>
+                <span className="text-[11px] text-slate-400">
+                  {lang === 'es'
+                    ? 'Auditar es público; escribir en Neon requiere OSS_ATLAS_ADMIN_TOKEN.'
+                    : 'Auditing is public; writing to Neon requires OSS_ATLAS_ADMIN_TOKEN.'}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <input
+                  type="password"
+                  value={adminToken}
+                  onChange={(e) => handleAdminTokenChange(e.target.value)}
+                  placeholder={lang === 'es' ? 'Token admin (solo sesión)' : 'Admin token (session only)'}
+                  autoComplete="off"
+                  className="w-48 sm:w-56 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 focus:border-cyan-400 text-xs text-white placeholder-slate-500 focus:outline-none"
+                />
+                {adminToken && (
+                  <button
+                    type="button"
+                    onClick={() => handleAdminTokenChange('')}
+                    className="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] cursor-pointer"
+                    title={lang === 'es' ? 'Limpiar token' : 'Clear token'}
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
             </div>
 
             {/* Feedback Alert if any */}
@@ -3620,7 +3720,11 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                 }`}
               >
                 <div className="flex items-center gap-2 font-bold">
-                  <span>{syncFeedback.type === 'success' ? '✓ Operación Exitosa' : '✕ Error en Ingesta'}</span>
+                  <span>
+                    {syncFeedback.type === 'success'
+                      ? (lang === 'es' ? '✓ Operación Exitosa' : '✓ Operation Succeeded')
+                      : (lang === 'es' ? '✕ Error en Ingesta' : '✕ Ingestion Error')}
+                  </span>
                 </div>
                 <p className="mt-1 leading-relaxed">{syncFeedback.message}</p>
               </div>
@@ -3637,7 +3741,7 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                     : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
                 }`}
               >
-                {t.ingestTabRoadmap} ({Math.max(0, 122 - catalogTools.length)} {lang === 'es' ? 'pendientes' : 'pending'})
+                {t.ingestTabRoadmap} ({curatedPendingCount} {lang === 'es' ? 'pendientes' : 'pending'})
               </button>
               <button
                 type="button"
@@ -3695,7 +3799,7 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                       {lang === 'es' ? 'Universo Proyectado' : 'Target Universe'}
                     </span>
                     <div className="flex items-baseline gap-2 mt-1">
-                      <span className="text-2xl font-bold font-mono text-white">122</span>
+                      <span className="text-2xl font-bold font-mono text-white">{curatedUniverseCount}</span>
                       <span className="text-xs font-mono text-slate-400">{lang === 'es' ? 'repositorios curados' : 'curated repos'}</span>
                     </div>
                   </div>
@@ -3716,7 +3820,7 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                     </span>
                     <div className="flex items-baseline gap-2 mt-1">
                       <span className="text-2xl font-bold font-mono text-amber-300">
-                        {Math.max(0, 122 - catalogTools.length)}
+                        {curatedPendingCount}
                       </span>
                       <span className="text-xs font-mono text-amber-400/80">{lang === 'es' ? 'pendientes de auditoría' : 'pending audit'}</span>
                     </div>
@@ -3731,8 +3835,8 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                   </div>
                   <p className="leading-relaxed text-[11px] text-slate-400">
                     {lang === 'es'
-                      ? 'La taxonomía de OSS Atlas comprende 122 tecnologías de referencia (28 Auth, 34 DBs, 19 Payments y 41 AI). Para incorporar cualquiera de las herramientas pendientes al catálogo de producción, haz clic en "⚡ Auditar e Incorporar": el sistema ejecutará la auditoría automatizada contra GitHub en tiempo real, evaluando su Health Score y generando su vector semántico halfvec.'
-                      : 'The OSS Atlas taxonomy covers 122 benchmark technologies (28 Auth, 34 DBs, 19 Payments, and 41 AI). To ingest any pending tool into the live production catalog, click "⚡ Audit & Ingest": the engine will audit it via GitHub API, verify its Health Score and compute its halfvec semantic vector.'}
+                      ? `La taxonomía de OSS Atlas comprende ${curatedUniverseCount} tecnologías de referencia (${CURATED_122_CATALOG.filter((r) => r.category === 'AUTH').length} Auth, ${CURATED_122_CATALOG.filter((r) => r.category === 'DBS').length} DBs, ${CURATED_122_CATALOG.filter((r) => r.category === 'PAYMENTS').length} Payments y ${CURATED_122_CATALOG.filter((r) => r.category === 'AI').length} AI). Para incorporar cualquiera de las herramientas pendientes al catálogo de producción, haz clic en "⚡ Auditar e Incorporar": el sistema ejecutará la auditoría automatizada contra GitHub en tiempo real, evaluando su Health Score y generando su vector semántico halfvec.`
+                      : `The OSS Atlas taxonomy covers ${curatedUniverseCount} benchmark technologies (${CURATED_122_CATALOG.filter((r) => r.category === 'AUTH').length} Auth, ${CURATED_122_CATALOG.filter((r) => r.category === 'DBS').length} DBs, ${CURATED_122_CATALOG.filter((r) => r.category === 'PAYMENTS').length} Payments, and ${CURATED_122_CATALOG.filter((r) => r.category === 'AI').length} AI). To ingest any pending tool into the live production catalog, click "⚡ Audit & Ingest": the engine will audit it via GitHub API, verify its Health Score and compute its halfvec semantic vector.`}
                   </p>
                 </div>
 
@@ -3742,7 +3846,7 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                   <div className="flex flex-wrap items-center gap-1.5">
                     {(['ALL', 'AUTH', 'DBS', 'PAYMENTS', 'AI'] as const).map((catKey) => {
                       const count = catKey === 'ALL'
-                        ? 122
+                        ? curatedUniverseCount
                         : CURATED_122_CATALOG.filter((r) => r.category === catKey).length;
                       return (
                         <button
@@ -3930,11 +4034,15 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                   <div className="flex items-center gap-2">
                     <span className="text-base">🔍</span>
                     <h4 className="text-sm font-bold text-white">
-                      Auditoría Automatizada On-Demand de GitHub
+                      {lang === 'es'
+                        ? 'Auditoría Automatizada On-Demand de GitHub'
+                        : 'Automated On-Demand GitHub Audit'}
                     </h4>
                   </div>
                   <p className="text-xs text-slate-300 leading-relaxed">
-                    Somete cualquier repositorio de GitHub a nuestra evaluación rigurosa: verifica licencias OSI, recencia de commits (&lt;90 días anti-abandonware), soporte de contenedores Docker y calcula el Health Score ponderado (15% Commits, 20% Seguridad, 65% Docs). Si califica, puedes incorporarlo al catálogo en 1 clic.
+                    {lang === 'es'
+                      ? 'Somete cualquier repositorio de GitHub a nuestra evaluación rigurosa: verifica licencias OSI, recencia de commits (<90 días anti-abandonware), soporte de contenedores Docker y calcula el Health Score ponderado (15% Commits, 20% Seguridad, 65% Docs). Si califica, puedes incorporarlo al catálogo en 1 clic.'
+                      : 'Submit any GitHub repository to our strict evaluation: verifies OSI licenses, commit recency (<90 days anti-abandonware), Docker container support, and calculates the weighted Health Score (15% Commits, 20% Security, 65% Docs). If eligible, ingest it into the catalog in 1 click.'}
                   </p>
                 </div>
 
@@ -4045,15 +4153,15 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                     {/* Breakdown weights */}
                     <div className="grid grid-cols-3 gap-2 text-center text-xs font-mono">
                       <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
-                        <span className="text-[10px] text-slate-400 block">Commits (15%)</span>
+                        <span className="text-[10px] text-slate-400 block">{t.cardCommits}</span>
                         <strong className="text-cyan-400 text-sm">{auditResult.evaluation.breakdown?.commitVelocity}/100</strong>
                       </div>
                       <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
-                        <span className="text-[10px] text-slate-400 block">Seguridad (20%)</span>
+                        <span className="text-[10px] text-slate-400 block">{t.cardSecurity}</span>
                         <strong className="text-emerald-400 text-sm">{auditResult.evaluation.breakdown?.securityStructural}/100</strong>
                       </div>
                       <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
-                        <span className="text-[10px] text-slate-400 block">Docs & Com. (65%)</span>
+                        <span className="text-[10px] text-slate-400 block">{t.cardDocs}</span>
                         <strong className="text-purple-400 text-sm">{auditResult.evaluation.breakdown?.communityDocs}/100</strong>
                       </div>
                     </div>
@@ -4061,25 +4169,29 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                     {/* Technical details grid */}
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-mono">
                       <div className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/80">
-                        <span className="text-[10px] text-slate-400 block">Estrellas</span>
+                        <span className="text-[10px] text-slate-400 block">{lang === 'es' ? 'Estrellas' : 'Stars'}</span>
                         <span className="text-white font-bold">★ {Number(auditResult.evaluation.metrics?.stars || 0).toLocaleString()}</span>
                       </div>
                       <div className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/80">
-                        <span className="text-[10px] text-slate-400 block">Recencia</span>
+                        <span className="text-[10px] text-slate-400 block">{lang === 'es' ? 'Recencia' : 'Recency'}</span>
                         <span className="text-emerald-400 font-bold">
                           {auditResult.evaluation.metrics?.daysSinceLastPush === 0
-                            ? 'Activo hoy'
-                            : `Hace ${auditResult.evaluation.metrics?.daysSinceLastPush} días`}
+                            ? (lang === 'es' ? 'Activo hoy' : 'Active today')
+                            : (lang === 'es'
+                                ? `Hace ${auditResult.evaluation.metrics?.daysSinceLastPush} días`
+                                : `${auditResult.evaluation.metrics?.daysSinceLastPush} days ago`)}
                         </span>
                       </div>
                       <div className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/80">
-                        <span className="text-[10px] text-slate-400 block">Licencia</span>
+                        <span className="text-[10px] text-slate-400 block">{lang === 'es' ? 'Licencia' : 'License'}</span>
                         <span className="text-cyan-300 font-bold">{auditResult.evaluation.metrics?.licenseSpdx || 'N/A'}</span>
                       </div>
                       <div className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800/80">
                         <span className="text-[10px] text-slate-400 block">Docker Ready</span>
                         <span className={auditResult.evaluation.metrics?.hasDockerSupport ? 'text-emerald-400 font-bold' : 'text-amber-400 font-bold'}>
-                          {auditResult.evaluation.metrics?.hasDockerSupport ? '✓ Detectado' : '⚠️ Sin Docker'}
+                          {auditResult.evaluation.metrics?.hasDockerSupport
+                            ? (lang === 'es' ? '✓ Detectado' : '✓ Detected')
+                            : (lang === 'es' ? '⚠️ Sin Docker' : '⚠️ No Docker')}
                         </span>
                       </div>
                     </div>
@@ -4087,11 +4199,11 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                     {/* Savings estimate & Category */}
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs font-mono">
                       <div>
-                        <span className="text-slate-400">Ahorro B2B Estimado: </span>
+                        <span className="text-slate-400">{lang === 'es' ? 'Ahorro B2B Estimado: ' : 'Estimated B2B Savings: '}</span>
                         <strong className="text-emerald-300">{auditResult.evaluation.b2bSavingsEstimate}</strong>
                       </div>
                       <div>
-                        <span className="text-slate-400">Categoría Sugerida: </span>
+                        <span className="text-slate-400">{lang === 'es' ? 'Categoría Sugerida: ' : 'Suggested Category: '}</span>
                         <span className="px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
                           {auditResult.evaluation.suggestedCategory}
                         </span>
@@ -4101,7 +4213,9 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                     {/* Docker command */}
                     {auditResult.repoData?.dockerCommand && (
                       <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
-                        <span className="text-[10px] font-mono text-slate-400 block">Comando Docker Recomendado:</span>
+                        <span className="text-[10px] font-mono text-slate-400 block">
+                          {lang === 'es' ? 'Comando Docker Recomendado:' : 'Recommended Docker Command:'}
+                        </span>
                         <code className="text-xs font-mono text-cyan-300 block overflow-x-auto whitespace-pre">
                           {auditResult.repoData.dockerCommand}
                         </code>
@@ -4137,7 +4251,9 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                         (t) => t.slug.toLowerCase() === (auditResult.repoData?.slug || '').toLowerCase()
                       ) ? (
                         <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-mono text-center">
-                          ✓ Esta herramienta ya forma parte del catálogo activo en PostgreSQL.
+                          {lang === 'es'
+                            ? '✓ Esta herramienta ya forma parte del catálogo activo en PostgreSQL.'
+                            : '✓ This tool is already part of the active catalog in PostgreSQL.'}
                         </div>
                       ) : auditResult.evaluation.status === 'REJECTED' ? (
                         <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-mono text-center">
@@ -4184,7 +4300,9 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
             {syncTab === 'PRESETS' && (
               <div className="space-y-4">
                 <p className="text-xs text-slate-300">
-                  Herramientas clave pre-curadas listas para ser indexadas en PostgreSQL con sus disparadores funcionales y vectores semánticos:
+                  {lang === 'es'
+                    ? 'Herramientas clave pre-curadas listas para ser indexadas en PostgreSQL con sus disparadores funcionales y vectores semánticos:'
+                    : 'Pre-curated enterprise tools ready to be indexed in PostgreSQL with functional triggers and semantic vectors:'}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   {[
@@ -4238,10 +4356,12 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                         <div className="pt-2 border-t border-slate-900 flex items-center justify-between gap-2">
                           {alreadyInCatalog ? (
                             <span className="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-400">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> En BD
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> {lang === 'es' ? 'En BD' : 'In DB'}
                             </span>
                           ) : (
-                            <span className="text-[11px] font-mono text-slate-500">Pendiente de sync</span>
+                            <span className="text-[11px] font-mono text-slate-500">
+                              {lang === 'es' ? 'Pendiente de sync' : 'Pending sync'}
+                            </span>
                           )}
 
                           <button
@@ -4253,7 +4373,11 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                             {isSyncing ? (
                               <span className="w-3 h-3 rounded-full border-2 border-emerald-300 border-t-transparent animate-spin" />
                             ) : (
-                              <span>{alreadyInCatalog ? '↻ Re-sincronizar' : '⚡ Sincronizar'}</span>
+                              <span>
+                                {alreadyInCatalog
+                                  ? (lang === 'es' ? '↻ Re-sincronizar' : '↻ Re-sync')
+                                  : (lang === 'es' ? '⚡ Sincronizar' : '⚡ Sync')}
+                              </span>
                             )}
                           </button>
                         </div>
@@ -4326,6 +4450,11 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                       <option value="Apache-2.0">Apache-2.0</option>
                       <option value="MIT">MIT</option>
                       <option value="PostgreSQL">PostgreSQL</option>
+                      <option value="AGPL-3.0">AGPL-3.0</option>
+                      <option value="GPL-3.0">GPL-3.0</option>
+                      <option value="BSD-3-Clause">BSD-3-Clause</option>
+                      <option value="MPL-2.0">MPL-2.0</option>
+                      <option value="ISC">ISC</option>
                       <option value="BSL-1.1">BSL-1.1</option>
                     </select>
                   </div>
@@ -4471,20 +4600,48 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
             {syncTab === 'MAINTENANCE' && (
               <div className="space-y-4 text-xs font-mono">
                 <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
-                  <h4 className="text-sm font-bold text-white">Estado del Almacén Vectorial en PostgreSQL</h4>
+                  <h4 className="text-sm font-bold text-white">
+                    {lang === 'es'
+                      ? 'Estado del Almacén Vectorial en PostgreSQL'
+                      : 'PostgreSQL Vector Store Status'}
+                  </h4>
                   <p className="text-slate-400 leading-relaxed">
-                    Los vectores semánticos se almacenan en formato <code className="text-cyan-300">halfvec(1536)</code> (16 bits de punto flotante) con índices HNSW (<code className="text-emerald-300">m=16, ef_construction=64</code>). Esto reduce un 50% el consumo de RAM con una fidelidad superior al 99.8%.
+                    {lang === 'es' ? (
+                      <>
+                        Los vectores semánticos se almacenan en formato <code className="text-cyan-300">halfvec(1536)</code> (16 bits de punto flotante) con índices HNSW (<code className="text-emerald-300">m=16, ef_construction=64</code>). Esto reduce un 50% el consumo de RAM con una fidelidad superior al 99.8%.
+                      </>
+                    ) : (
+                      <>
+                        Semantic vectors are stored as <code className="text-cyan-300">halfvec(1536)</code> (16-bit floating point) with HNSW indexes (<code className="text-emerald-300">m=16, ef_construction=64</code>), cutting RAM consumption by 50% with &gt;99.8% recall fidelity.
+                      </>
+                    )}
                   </p>
                   <div className="pt-2 flex items-center gap-3 text-slate-300">
-                    <span>Herramientas activas en catálogo: <strong className="text-emerald-400">{catalogTools.length}</strong></span>
+                    <span>
+                      {lang === 'es' ? 'Herramientas activas en catálogo:' : 'Active tools in catalog:'}{' '}
+                      <strong className="text-emerald-400">{catalogTools.length}</strong>
+                    </span>
                     <span>•</span>
-                    <span>Conexión: <strong className="text-cyan-400">PostgreSQL 16 en vivo</strong></span>
+                    <span>
+                      {lang === 'es' ? 'Conexión:' : 'Connection:'}{' '}
+                      <strong className="text-cyan-400">
+                        {lang === 'es' ? 'PostgreSQL 16 en vivo' : 'Live PostgreSQL 16'}
+                      </strong>
+                    </span>
                   </div>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 space-y-3">
                   <p className="leading-relaxed">
-                    Esta acción recalcula el Health Score ponderado y regenera el vector semántico <code className="text-white">halfvec(1536)</code> para <strong>todos los registros</strong> de la tabla <code className="text-white">oss_repositories</code>.
+                    {lang === 'es' ? (
+                      <>
+                        Esta acción recalcula el Health Score ponderado y regenera el vector semántico <code className="text-white">halfvec(1536)</code> para <strong>todos los registros</strong> de la tabla <code className="text-white">oss_repositories</code>.
+                      </>
+                    ) : (
+                      <>
+                        This action recalculates the weighted Health Score and regenerates the <code className="text-white">halfvec(1536)</code> semantic vector for <strong>all records</strong> in <code className="text-white">oss_repositories</code>.
+                      </>
+                    )}
                   </p>
                   <button
                     type="button"
@@ -4495,10 +4652,16 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                     {isSyncing ? (
                       <>
                         <span className="w-3.5 h-3.5 rounded-full border-2 border-slate-950 border-t-transparent animate-spin" />
-                        <span>Recalculando todo el Catálogo...</span>
+                        <span>
+                          {lang === 'es' ? 'Recalculando todo el Catálogo...' : 'Recalculating full Catalog...'}
+                        </span>
                       </>
                     ) : (
-                      <span>⚙️ Recalcular Embeddings & Health Scores Globales</span>
+                      <span>
+                        {lang === 'es'
+                          ? '⚙️ Recalcular Embeddings & Health Scores Globales'
+                          : '⚙️ Recalculate Global Embeddings & Health Scores'}
+                      </span>
                     )}
                   </button>
                 </div>
@@ -4522,7 +4685,7 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
             <div className="flex items-start justify-between border-b border-slate-800 pb-4">
               <div>
                 <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
-                  <span>📄 GUÍA DE INTEGRACIÓN B2B PRO</span>
+                  <span>{lang === 'es' ? '📄 GUÍA DE INTEGRACIÓN OPEN SOURCE' : '📄 OPEN SOURCE INTEGRATION GUIDE'}</span>
                   <span>•</span>
                   <span>{inspectedGuideTool.license}</span>
                 </div>
@@ -4573,7 +4736,7 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                           : 'text-slate-400 hover:text-slate-200'
                       }`}
                     >
-                      {lang === 'es' ? 'Ambos Sistemas' : 'All Platforms'}
+                      {lang === 'es' ? 'Todas (Win/Mac/Linux)' : 'All Platforms'}
                     </button>
                     <button
                       type="button"
