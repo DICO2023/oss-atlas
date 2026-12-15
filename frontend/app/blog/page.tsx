@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default function BlogIndexPage() {
-  const featured = BLOG_POSTS[0];
+  const [featured, ...archivePosts] = BLOG_POSTS;
 
   return (
     <div className="min-h-screen bg-[#020617] text-slate-100 selection:bg-cyan-500/30">
@@ -28,7 +28,7 @@ export default function BlogIndexPage() {
         <section className="text-center max-w-3xl mx-auto space-y-5">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-mono font-semibold">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Publicaciones Técnicas · Arquitecturas Open Source Reales</span>
+            <span>Publicaciones Técnicas · {BLOG_POSTS.length} Casos Reales Publicados</span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
             Blog de Ingeniería &amp; Casos Reales{" "}
@@ -43,9 +43,16 @@ export default function BlogIndexPage() {
           </p>
         </section>
 
-        {/* Featured Article Card */}
-        <section>
-          <article className="group rounded-3xl border border-cyan-500/25 bg-gradient-to-br from-slate-900/95 via-slate-950 to-slate-950 overflow-hidden shadow-2xl shadow-cyan-950/30">
+        {/* Featured Latest Article Card */}
+        <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-mono uppercase tracking-wider text-amber-300 font-bold">
+              ★ Publicación Más Reciente
+            </span>
+            <span className="text-xs font-mono text-slate-400">{featured.publishedAt}</span>
+          </div>
+
+          <article className="group rounded-3xl border border-amber-500/25 bg-gradient-to-br from-slate-900/95 via-slate-950 to-slate-950 overflow-hidden shadow-2xl shadow-cyan-950/30">
             <div className="grid grid-cols-1 lg:grid-cols-12">
               <div className="lg:col-span-6 relative min-h-[260px] bg-slate-950 overflow-hidden">
                 <Image
@@ -58,10 +65,10 @@ export default function BlogIndexPage() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-slate-950/60" />
                 <div className="absolute top-4 left-4 flex flex-wrap gap-2">
-                  <span className="px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-slate-950/85 text-cyan-300 border border-cyan-400/40 backdrop-blur">
-                    {featured.issueNumber} · INAUGURAL
+                  <span className="px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-slate-950/85 text-amber-300 border border-amber-400/40 backdrop-blur">
+                    {featured.issueNumber} · NUEVO
                   </span>
-                  <span className="px-3 py-1 rounded-full text-[11px] font-mono font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/40 backdrop-blur">
+                  <span className="px-3 py-1 rounded-full text-[11px] font-mono font-semibold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 backdrop-blur">
                     🇨🇴 {featured.countryTag}
                   </span>
                 </div>
@@ -72,12 +79,10 @@ export default function BlogIndexPage() {
                   <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-slate-400">
                     <span className="text-emerald-300 font-semibold">{featured.category}</span>
                     <span>•</span>
-                    <span>{featured.publishedAt}</span>
-                    <span>•</span>
                     <span>{featured.readingTime}</span>
                   </div>
 
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-white leading-snug group-hover:text-cyan-200 transition-colors">
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-white leading-snug group-hover:text-amber-200 transition-colors">
                     <Link href={`/blog/${featured.slug}`}>{featured.title}</Link>
                   </h2>
 
@@ -85,10 +90,9 @@ export default function BlogIndexPage() {
                     {featured.excerpt}
                   </p>
 
-                  {/* 4 Software Stack Pills */}
                   <div className="pt-2">
                     <p className="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2">
-                      Stack Auditado en este Caso (Health Score 94.8%):
+                      Stack Auditado en este Caso:
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {featured.stackSummary.map((tool) => (
@@ -124,6 +128,95 @@ export default function BlogIndexPage() {
             </div>
           </article>
         </section>
+
+        {/* Archive / Previous Articles Grid */}
+        {archivePosts.length > 0 && (
+          <section className="space-y-5">
+            <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
+              <h2 className="text-lg sm:text-xl font-bold text-white">
+                Casos de Estudio Publicados
+              </h2>
+              <span className="text-xs font-mono text-slate-400">
+                Arquitecturas verificadas con PDF descargable
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {archivePosts.map((post) => (
+                <article
+                  key={post.slug}
+                  className="group rounded-2xl border border-slate-800 hover:border-cyan-500/40 bg-slate-900/70 overflow-hidden flex flex-col justify-between transition-all shadow-xl"
+                >
+                  <div>
+                    <div className="relative h-52 bg-slate-950 overflow-hidden">
+                      <Image
+                        src={post.coverImage}
+                        alt={post.title}
+                        width={1280}
+                        height={720}
+                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent" />
+                      <div className="absolute top-3 left-3 flex flex-wrap gap-2">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-slate-950/85 text-cyan-300 border border-cyan-400/40">
+                          {post.issueNumber}
+                        </span>
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-amber-500/20 text-amber-200 border border-amber-400/40">
+                          🇨🇴 {post.countryTag}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="p-6 space-y-3">
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-slate-400">
+                        <span className="text-emerald-300">{post.category}</span>
+                        <span>•</span>
+                        <span>{post.readingTime}</span>
+                      </div>
+
+                      <h3 className="text-lg sm:text-xl font-extrabold text-white leading-snug group-hover:text-cyan-200 transition-colors">
+                        <Link href={`/blog/${post.slug}`}>{post.title}</Link>
+                      </h3>
+
+                      <p className="text-xs sm:text-sm text-slate-300 leading-relaxed line-clamp-3">
+                        {post.excerpt}
+                      </p>
+
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {post.stackSummary.map((tool) => (
+                          <span
+                            key={tool.repo}
+                            className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-slate-950 border border-slate-800 text-slate-300"
+                          >
+                            {tool.name}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="px-6 py-4 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 bg-slate-950/50">
+                    <Link
+                      href={`/blog/${post.slug}`}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-cyan-300 hover:text-cyan-200 transition-colors"
+                    >
+                      <span>Leer artículo completo</span>
+                      <span>→</span>
+                    </Link>
+
+                    <a
+                      href={post.pdfUrl}
+                      download={post.pdfFileName}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold transition-all"
+                    >
+                      <span>📄 Descargar PDF</span>
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Value Props Footer Banner */}
         <section className="rounded-2xl border border-slate-800 bg-slate-900/50 p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">

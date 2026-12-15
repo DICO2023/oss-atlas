@@ -33,6 +33,76 @@ export interface BlogPostMeta {
 
 export const BLOG_POSTS: BlogPostMeta[] = [
   {
+    slug: "departamento-financiero-ia-pyme-colombia",
+    issueNumber: "Artículo #02",
+    category: "Fintech & Billing B2B · Departamento Financiero IA",
+    countryTag: "Colombia · PYMEs de 10 a 100 Personas",
+    title:
+      "Departamento Financiero con 12 Agentes de IA y Software 100% Open Source para PYMEs en Colombia",
+    subtitle:
+      "Cómo articular Casbin, PostgreSQL, Blnk Financial Ledger Core y Presenton sobre un Servidor Torre PYME DDR5 ECC para pasar de teclear facturas y montar el mismo Excel cada mes a revisar una única lista diaria de lo que espera tu OK.",
+    excerpt:
+      "Segundo caso real diseñado con OSS Atlas para empresas de 10 a 100 personas en Colombia: arquitectura de 4 capas completas (Health Score 95.6%), detalle de cada solución y sus costos reales, el modelo de 1 Director Financiero + 12 agentes con 3 candados anti-error, requisitos físicos en oficina y capacidad multiusuario.",
+    publishedAt: "15 de diciembre de 2026",
+    readingTime: "15 min de lectura",
+    author: "EdisonPEÑA (Iotdico)",
+    authorRole: "Creador & Arquitecto Principal · OSS Atlas",
+    coverImage: "/blog/images/hero-finance-ai-colombia.jpg",
+    pdfUrl: "/blog/oss-atlas-departamento-financiero-ia-colombia.pdf",
+    pdfFileName: "OSS-Atlas-Caso-02-Departamento-Financiero-IA-PYME-Colombia.pdf",
+    tags: [
+      "Fintech PYME Colombia",
+      "Casbin RBAC",
+      "PostgreSQL ACID",
+      "Blnk Ledger",
+      "Presenton AI",
+      "12 Agentes Financieros",
+      "On-Premise DDR5 ECC",
+      "Conciliación Bancaria",
+    ],
+    stackSummary: [
+      {
+        name: "Casbin Authorization Engine",
+        repo: "casbin/casbin",
+        license: "Apache-2.0",
+        healthScore: "94.8%",
+        rrfScore: "0.0143",
+        layer: "Capa 1 · Control de Permisos RBAC & Candado Humano",
+      },
+      {
+        name: "PostgreSQL Relational Core",
+        repo: "postgres/postgres",
+        license: "PostgreSQL",
+        healthScore: "99.0%",
+        rrfScore: "0.0139",
+        layer: "Capa 2 · Base ACID, Cero Duplicados & SIN DATO",
+      },
+      {
+        name: "Blnk Financial Ledger Core",
+        repo: "blnkfinance/blnk",
+        license: "Apache-2.0",
+        healthScore: "94.5%",
+        rrfScore: "0.0325",
+        layer: "Capa 3 · Doble Partida, Conciliación y Caja 90d",
+      },
+      {
+        name: "Presenton AI Slide Builder",
+        repo: "presenton/presenton",
+        license: "Apache-2.0",
+        healthScore: "93.9%",
+        rrfScore: "0.0308",
+        layer: "Capa 4 · Reportes Ejecutivos .PPTX y .PDF con IA",
+      },
+    ],
+    hardwareSummary: {
+      tierName: "Servidor Torre PYME (DDR5 ECC Enterprise Tower)",
+      priceUsd: "$1,950 USD",
+      cloudEquivalentUsd: "~$540 USD/mes",
+      breakEven: "3.6 meses",
+      yearOneSavings: "+$4,530 USD",
+    },
+  },
+  {
     slug: "asistente-juridico-colombia-oss-atlas",
     issueNumber: "Artículo #01",
     category: "Caso de Estudio LegalTech · Arquitectura B2B",
