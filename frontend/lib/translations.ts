@@ -3,10 +3,11 @@ export type Language = 'es' | 'en';
 export const TRANSLATIONS = {
   es: {
     brandTag: '100% Open Source',
-    navCatalog: 'Catálogo & Categorías',
-    navScope: 'Alcance de Servicios 💡',
-    navRag: 'Arquitecto RAG B2B',
-    navPricing: 'Comunidad & Manifiesto 🌟',
+    navCatalog: 'Catálogo',
+    navScope: 'Servicios',
+    navRag: 'Arquitecto RAG',
+    navPricing: 'Comunidad',
+    navBlog: 'Blog',
     navProActive: '100% Libre & Abierto',
     navUpgradePro: 'Star en GitHub ⭐',
     navSyncActive: 'INGESTA ETag: ACTIVA',
@@ -207,10 +208,11 @@ export const TRANSLATIONS = {
 
   en: {
     brandTag: '100% Open Source',
-    navCatalog: 'Catalog & Categories',
-    navScope: 'Scope of Services 💡',
-    navRag: 'B2B RAG Architect',
-    navPricing: 'Community & Manifesto 🌟',
+    navCatalog: 'Catalog',
+    navScope: 'Services',
+    navRag: 'RAG Architect',
+    navPricing: 'Community',
+    navBlog: 'Blog',
     navProActive: '100% Free & Open',
     navUpgradePro: 'Star on GitHub ⭐',
     navSyncActive: 'INGESTION ETag: ACTIVE',

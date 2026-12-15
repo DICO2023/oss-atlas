@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
+import Link from 'next/link';
 import {
   TRANSLATIONS,
   type Language,
@@ -1709,8 +1710,8 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
       />
 
       {/* Floating Island / Pill Navbar (Inspiration: navbar.gallery) */}
-      <header className="fixed top-3 sm:top-4 inset-x-0 mx-auto w-[95%] max-w-6xl z-50 transition-all duration-300">
-        <div className="relative rounded-full border border-white/10 bg-slate-950/80 backdrop-blur-2xl shadow-2xl shadow-cyan-950/30 px-3.5 sm:px-5 h-16 flex items-center justify-between gap-2 sm:gap-4 transition-all">
+      <header className="fixed top-3 sm:top-4 inset-x-0 mx-auto w-[96%] max-w-7xl z-50 transition-all duration-300">
+        <div className="relative rounded-full border border-white/10 bg-slate-950/80 backdrop-blur-2xl shadow-2xl shadow-cyan-950/30 px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2 transition-all">
           {/* Brand Logo & Live Open Source Pulse */}
           <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
             <button
@@ -1741,7 +1742,7 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
           {/* Central Segmented Pill Navigation (Desktop) */}
           <nav
             aria-label="Navegación Principal"
-            className="hidden lg:flex items-center gap-1 bg-white/[0.04] p-1 rounded-full border border-white/[0.08] shadow-inner"
+            className="hidden lg:flex items-center gap-0.5 xl:gap-1 bg-white/[0.04] p-1 rounded-full border border-white/[0.08] shadow-inner shrink-0"
           >
             <button
               type="button"
@@ -1749,7 +1750,7 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                 setActiveNavTab('CATALOG');
                 document.getElementById('categories-section')?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer flex items-center gap-1.5 ${
+              className={`px-2.5 xl:px-3 py-1.5 rounded-full text-[11px] xl:text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-1.5 ${
                 activeNavTab === 'CATALOG'
                   ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 shadow-sm shadow-cyan-500/20 font-bold'
                   : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.05]'
@@ -1765,7 +1766,7 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                 setActiveNavTab('SERVICES_SCOPE');
                 document.getElementById('services-scope-section')?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer flex items-center gap-1.5 ${
+              className={`px-2.5 xl:px-3 py-1.5 rounded-full text-[11px] xl:text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-1.5 ${
                 activeNavTab === 'SERVICES_SCOPE'
                   ? 'bg-purple-500/20 text-purple-200 border border-purple-400/40 shadow-sm shadow-purple-500/20 font-bold'
                   : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.05]'
@@ -1781,7 +1782,7 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                 setActiveNavTab('RAG_ARCHITECT');
                 document.getElementById('rag-assistant-section')?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer flex items-center gap-1.5 ${
+              className={`px-2.5 xl:px-3 py-1.5 rounded-full text-[11px] xl:text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-1.5 ${
                 activeNavTab === 'RAG_ARCHITECT'
                   ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 shadow-sm shadow-emerald-500/20 font-bold'
                   : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.05]'
@@ -1797,7 +1798,7 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                 setActiveNavTab('COMMUNITY');
                 document.getElementById('community-manifesto-section')?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer flex items-center gap-1.5 ${
+              className={`px-2.5 xl:px-3 py-1.5 rounded-full text-[11px] xl:text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-1.5 ${
                 activeNavTab === 'COMMUNITY'
                   ? 'bg-amber-500/20 text-amber-200 border border-amber-400/40 shadow-sm shadow-amber-500/20 font-bold'
                   : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.05]'
@@ -1806,6 +1807,14 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
               <span>🌟</span>
               <span>{t.navPricing}</span>
             </button>
+
+            <Link
+              href="/blog"
+              className="px-2.5 xl:px-3 py-1.5 rounded-full text-[11px] xl:text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center gap-1.5 text-cyan-200 hover:text-white bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/30"
+            >
+              <span>📰</span>
+              <span>{t.navBlog}</span>
+            </Link>
           </nav>
 
           {/* Right Action Hub (Human micro-interactions) */}
@@ -1927,6 +1936,17 @@ export default function OpenSourceAcceleratorPage(): React.JSX.Element {
                 <span>🌟</span>
                 <span>{t.navPricing}</span>
               </button>
+              <Link
+                href="/blog"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="col-span-2 p-3 rounded-2xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-left text-cyan-200 font-bold transition-all flex items-center justify-between"
+              >
+                <span className="flex items-center gap-2">
+                  <span>📰</span>
+                  <span>{t.navBlog} · Casos Reales &amp; PDF</span>
+                </span>
+                <span>→</span>
+              </Link>
             </div>
 
             <div className="pt-2 border-t border-slate-800 flex items-center justify-between gap-2 text-xs font-mono">
